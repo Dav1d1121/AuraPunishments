@@ -78,7 +78,9 @@ final class CaseCreateMenu extends Menu {
         });
 
         // 3. description
-        set(13, Items.item(Material.WRITABLE_BOOK, Items.t("<gold><b>3. Incident description"), textLore(description, "<red>Required - what happened?")),
+        List<Component> descLore = textLore(description, "<red>Required - what happened?");
+        if (casework) descLore.add(descLore.size() - 1, Items.t("<dark_gray>Also the reason the player sees if you punish"));
+        set(13, Items.item(Material.WRITABLE_BOOK, Items.t("<gold><b>3. Incident description"), descLore),
                 (p, t) -> gui.prompts().ask(p, "Describe the incident (at least " + gui.settings().cases.minDescription() + " characters).",
                         gui.settings().cases.minDescription(), gui.settings().cases.maxDescription(), text -> {
                             description = text;
@@ -120,7 +122,8 @@ final class CaseCreateMenu extends Menu {
 
         // submit
         boolean punishing = casework && punishment != null;
-        boolean ready = offense != null && severity != null && description.length() >= gui.settings().cases.minDescription() && evidence.size() >= needEvidence;
+        boolean ready = offense != null && severity != null && description.length() >= gui.settings().cases.minDescription() && evidence.size() >= needEvidence
+                && (!punishing || description.length() >= gui.settings().cases.minReason());
         List<Component> sub = new ArrayList<>();
         if (!ready) {
             sub.add(Items.t("<red>Complete the required steps first"));
@@ -153,13 +156,15 @@ final class CaseCreateMenu extends Menu {
             lines.add("Player: " + target.name());
             lines.add("Case: " + offense.display() + " (" + severity.name() + "), " + evidence.size() + " evidence item(s)");
             lines.add("Punishment: " + describePunishment());
-            lines.add("Reason: " + d.reason());
+            String reasonShown = reasonText();
+            lines.add("Reason (your incident description): " + reasonShown);
+            if (!reasonShown.equals(description.strip())) lines.add("It is shortened to " + gui.settings().cases.maxReason() + " characters for the player; the case keeps the full text.");
             if (d.note() != null && !d.note().isBlank()) lines.add("Staff note attached to the case");
             if (d.type() == dev.aura.punishments.model.PunishType.JAIL) lines.add("The player is jailed through JailReloaded and released automatically when the time is up.");
             lines.add("The case is opened and the punishment takes effect immediately and is final.");
             boolean heavy = gui.settings().quick.typeNameToConfirm() && (d.type() == dev.aura.punishments.model.PunishType.BAN || d.type() == dev.aura.punishments.model.PunishType.IPBAN
                     || (d.type().canBeTimed() && d.duration() == Durations.PERMANENT));
-            PunishmentService.Request pr = new PunishmentService.Request(target, d.type(), d.type().canBeTimed() ? d.duration() : 0, d.reason(), List.of(),
+            PunishmentService.Request pr = new PunishmentService.Request(target, d.type(), d.type().canBeTimed() ? d.duration() : 0, reasonShown, List.of(),
                     d.note() == null || d.note().isBlank() ? null : d.note());
             new ConfirmMenu(gui, p, this, d.type().display() + " " + target.name(), lines, heavy ? target.name() : null, () ->
                     gui.call(p, gui.punishments.openCaseAndPunish(gui.actor(p), cr, pr), both -> {
@@ -197,6 +202,11 @@ final class CaseCreateMenu extends Menu {
         return d.duration() == Durations.PERMANENT ? offense.maxDuration() == Durations.PERMANENT : !offense.exceedsCap(d.duration());
     }
 
+    /** What the player sees as the reason: the incident description (shortened only when it is longer than a reason may be). */
+    private String reasonText() {
+        return Text.reasonFrom(description, gui.settings().cases.maxReason());
+    }
+
     private String describePunishment() {
         return punishment.type().display() + (punishment.type().canBeTimed() ? " " + Views.duration(punishment.duration()) : "");
     }
@@ -216,7 +226,7 @@ final class CaseCreateMenu extends Menu {
             return;
         }
         l.add(Items.t("<white><v>", "v", describePunishment()));
-        for (String line : NotesWrap.wrap(punishment.reason(), 40)) l.add(Items.t("<gray><v>", "v", line));
+        for (String line : NotesWrap.wrap(reasonText(), 40)) l.add(Items.t("<gray><v>", "v", line));
         if (punishment.note() != null && !punishment.note().isBlank()) l.add(Items.t("<dark_gray>+ staff note"));
         l.add(Items.t("<yellow>Click to change  <dark_gray>| <yellow>Shift+Click: remove"));
         set(22, Items.glow(Items.item(Views.punishIcon(punishment.type()), Items.t("<green><b>6. Punishment"), l)), (p, t) -> {
@@ -235,9 +245,13 @@ final class CaseCreateMenu extends Menu {
             gui.messages().sendError(p, "Choose the offense first: it decides which punishments are possible.");
             return;
         }
+        if (description.length() < Math.max(gui.settings().cases.minDescription(), gui.settings().cases.minReason())) {
+            gui.messages().sendError(p, "Write the incident description first (step 3): it is also the reason the player sees, so you only write it once.");
+            return;
+        }
         PunishChooser.open(gui, p, this, "Punishment for the new case", target.name(), java.util.Optional.of(offense), recommended, type -> {
             long suggested = recommended != null && recommended.type() == type && type.canBeTimed() ? recommended.duration() : 0;
-            QuickPunishMenu.openDraft(gui, p, this, target, type, offense, punishment, suggested, draft -> {
+            QuickPunishMenu.openDraft(gui, p, this, target, type, offense, punishment, suggested, reasonText(), draft -> {
                 punishment = draft;
                 open();
             });

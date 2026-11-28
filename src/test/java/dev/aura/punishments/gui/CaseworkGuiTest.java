@@ -131,9 +131,7 @@ class CaseworkGuiTest {
         click(10);
         answerDialog("1h");
         assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
-        click(12);
-        answerDialog("Harassing other players in global chat");
-        assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
+        // there is no reason to type: it is the case's incident description, written once
         click(40);
         assertTrue(fx.awaitMenu(owner, ConfirmMenu.class));
         click(11);
@@ -141,6 +139,7 @@ class CaseworkGuiTest {
         Punishment mute = punishments().get(0);
         assertEquals(PunishType.MUTE, mute.type());
         assertEquals(PunishStatus.ACTIVE, mute.status());
+        assertEquals("Repeatedly harassed other players in the global chat.", mute.reason(), "the reason is the incident description");
         assertEquals(cs.id(), mute.caseId(), "linked to the case it was issued from");
         assertTrue(fx.plugin.punishments().muteFor(victim).isPresent(), "enforceable at once");
         assertEquals(CaseStatus.OPEN, fx.plugin.core().db.<Case>txSync(c -> Repo.Cases.get(c, cs.id())).status(), "the case stays open");
@@ -182,9 +181,11 @@ class CaseworkGuiTest {
         click(10);                                         // custom duration
         answerDialog("1h");
         assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
-        click(12);                                         // reason
-        answerDialog("Harassing other players in global chat");
-        assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
+        assertTrue(fx.title(owner).contains("for the new case"));
+        // the Reason slot only shows the incident description typed on the previous screen; nothing is asked a second time
+        click(12);
+        Thread.sleep(300);
+        assertFalse(fx.dialogs.containsKey(owner.getUniqueId()), "no second text entry");
         assertEquals(0L, (long) fx.plugin.core().db.<Long>txSync(c -> dev.aura.punishments.db.Sql.count(c, "SELECT COUNT(*) FROM cases")), "nothing is saved yet");
         click(40);                                         // use this punishment
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class), "back on the case draft");
@@ -199,9 +200,97 @@ class CaseworkGuiTest {
         Punishment mute = punishments().get(0);
         assertEquals(PunishType.MUTE, mute.type());
         assertEquals(PunishStatus.ACTIVE, mute.status());
+        assertEquals("Repeatedly harassed other players in the global chat.", mute.reason(), "typed once, used as the reason");
+        assertEquals("Repeatedly harassed other players in the global chat.", cs.description(), "and still the case's description");
         assertEquals(cs.id(), mute.caseId(), "linked to the case it was created with");
         assertTrue(fx.plugin.punishments().muteFor(victim).isPresent(), "enforceable at once");
         assertNull(fx.plugin.core().db.txSync(c -> Repo.Reviews.byPunishment(c, mute.id())), "no owner review");
+    }
+
+    private void openDraftWithOffense() throws Exception {
+        Menus.openTarget(fx.gui, owner, target);
+        assertTrue(fx.awaitMenu(owner, TargetMenu.class));
+        click(10);                                         // Create Case
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+        click(11);                                         // offense
+        assertTrue(fx.awaitMenu(owner, OffenseSelectMenu.class));
+        click(11);                                         // harassment
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+    }
+
+    private void addEvidenceToDraft() throws Exception {
+        click(15);
+        assertTrue(fx.awaitMenu(owner, EvidenceTypeMenu.class));
+        click(16);
+        answerDialog("https://example.com/proof.png");
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+    }
+
+    private void chooseOneHourMute() throws Exception {
+        click(22);                                         // Punishment
+        assertTrue(fx.awaitMenu(owner, ChoiceMenu.class));
+        click(12);                                         // Mute
+        assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
+        click(10);
+        answerDialog("1h");
+        assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
+        click(40);                                         // use this punishment
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+    }
+
+    @Test
+    void thePunishmentButtonWaitsForTheDescriptionBecauseThatIsTheReason() throws Exception {
+        openDraftWithOffense();
+        click(22);                                         // offense chosen, nothing written yet
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class), "write the incident description first");
+        assertFalse(fx.dialogs.containsKey(owner.getUniqueId()));
+        assertEquals(Material.GOLDEN_SWORD, at(22));
+    }
+
+    @Test
+    void editingTheDescriptionAfterChoosingThePunishmentChangesTheReasonToo() throws Exception {
+        openDraftWithOffense();
+        click(13);
+        answerDialog("Spammed the global chat with advertising.");
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+        addEvidenceToDraft();
+        chooseOneHourMute();
+        click(13);                                         // rewrite the description
+        answerDialog("Spammed advertising for another server in global chat.");
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+        click(31);
+        assertTrue(fx.awaitMenu(owner, ConfirmMenu.class));
+        click(11);
+        assertTrue(fx.awaitMenu(owner, CaseMenu.class));
+        Punishment mute = punishments().get(0);
+        Case cs = fx.plugin.core().db.<List<Case>>txSync(c -> Repo.Cases.all(c, 5, 0)).get(0);
+        assertEquals("Spammed advertising for another server in global chat.", cs.description());
+        assertEquals(cs.description(), mute.reason(), "the player sees what the case says now, typed once");
+    }
+
+    @Test
+    void aDescriptionLongerThanAReasonMayBeIsShortenedForThePlayerAndKeptInFullOnTheCase() throws Exception {
+        int max = fx.gui.settings().cases.maxReason();
+        StringBuilder sb = new StringBuilder();
+        while (sb.length() < max + 60) sb.append("griefed ");
+        String full = sb.toString().strip();
+        assertTrue(full.length() <= fx.gui.settings().cases.maxDescription());
+        openDraftWithOffense();
+        click(13);
+        answerDialog(full);
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+        addEvidenceToDraft();
+        chooseOneHourMute();
+        click(31);
+        assertTrue(fx.awaitMenu(owner, ConfirmMenu.class));
+        click(11);
+        assertTrue(fx.awaitMenu(owner, CaseMenu.class));
+        Punishment mute = punishments().get(0);
+        Case cs = fx.plugin.core().db.<List<Case>>txSync(c -> Repo.Cases.all(c, 5, 0)).get(0);
+        assertEquals(full, cs.description(), "the case keeps everything that was written");
+        assertTrue(mute.reason().length() <= max, mute.reason().length() + " <= " + max);
+        assertTrue(mute.reason().endsWith("griefed\u2026") || mute.reason().endsWith("\u2026"), mute.reason());
+        assertTrue(full.startsWith(mute.reason().substring(0, mute.reason().length() - 1)), "it is the beginning of what was written");
     }
 
     @Test
@@ -214,9 +303,6 @@ class CaseworkGuiTest {
         click(22);
         assertTrue(fx.awaitMenu(owner, ChoiceMenu.class));
         click(10);                                         // Warning
-        assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
-        click(12);
-        answerDialog("Please keep the global chat friendly");
         assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
         click(40);
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));

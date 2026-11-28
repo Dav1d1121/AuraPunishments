@@ -30,6 +30,20 @@ public final class Text {
         return s.length() <= max ? s : s.substring(0, Math.max(0, max - 1)) + "…";
     }
 
+    /**
+     * The reason a punishment issued from a case carries: the incident description itself, so staff write it once. When the description is
+     * longer than a reason may be it is cut at the last word that fits and ends with an ellipsis (the case keeps the full text).
+     */
+    public static String reasonFrom(String description, int max) {
+        String d = clean(description);
+        if (d.length() <= max) return d;
+        int cut = Math.max(1, max - 1);
+        int space = d.lastIndexOf(' ', cut);
+        if (space >= cut * 6 / 10) cut = space; // a whole word, unless that throws away most of the text
+        if (cut > 0 && Character.isHighSurrogate(d.charAt(cut - 1))) cut--;
+        return d.substring(0, cut).stripTrailing() + "…";
+    }
+
     /** Only http(s) URLs with a host are accepted as link evidence. */
     public static boolean isHttpUrl(String s) {
         if (s == null || s.length() > 512) return false;

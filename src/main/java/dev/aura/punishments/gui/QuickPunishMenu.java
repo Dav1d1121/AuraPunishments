@@ -35,13 +35,20 @@ final class QuickPunishMenu extends Menu {
     private final java.util.function.Consumer<Draft> onDraft;
     /** The offense of the case being drafted: its longest duration limits the choices. */
     private final dev.aura.punishments.config.Offense draftOffense;
+    /**
+     * Punishing from a case (or drafting one): the reason IS the incident description, written once on the case. Not null = there is no Reason
+     * to enter here; null = an ordinary quick punishment that asks for one.
+     */
+    private final String fixedReason;
 
     /** A punishment chosen on the Create Case screen; issued together with the case when it is submitted. */
     record Draft(PunishType type, long duration, String reason, String note) {}
 
     private QuickPunishMenu(Gui gui, Player viewer, Menu parent, Target target, PunishType type, Case linked, long caseEvidence, Runnable afterIssue,
-                            java.util.function.Consumer<Draft> onDraft, dev.aura.punishments.config.Offense draftOffense, Draft initial) {
+                            java.util.function.Consumer<Draft> onDraft, dev.aura.punishments.config.Offense draftOffense, Draft initial, String fixedReason) {
         super(gui, viewer, parent);
+        this.fixedReason = fixedReason;
+        if (fixedReason != null) this.reason = fixedReason;
         this.target = target;
         this.type = type;
         this.linked = linked;
@@ -51,29 +58,31 @@ final class QuickPunishMenu extends Menu {
         this.draftOffense = draftOffense;
         if (initial != null && initial.type() == type) {
             this.duration = initial.duration();
-            this.reason = initial.reason() == null ? "" : initial.reason();
+            if (fixedReason == null) this.reason = initial.reason() == null ? "" : initial.reason();
             this.note = initial.note() == null ? "" : initial.note();
             if (onDraft != null && duration != 0 && !allowed(duration)) duration = 0; // a suggestion above the offense's or the staff member's limit is not applied
         }
     }
 
     static void open(Gui gui, Player p, Menu parent, Target t, PunishType type) {
-        new QuickPunishMenu(gui, p, parent, t, type, null, 0, null, null, null, null).open();
+        new QuickPunishMenu(gui, p, parent, t, type, null, 0, null, null, null, null, null).open();
     }
 
     /**
      * The same screen from the Create Case menu: choose duration, reason and note, then "Use this punishment" keeps the choice on the case
-     * draft and returns there. Nothing is issued until the case is submitted.
+     * draft and returns there. Nothing is issued until the case is submitted. The reason is the case's incident description ({@code reason}).
      */
     static void openDraft(Gui gui, Player p, Menu parent, Target t, PunishType type, dev.aura.punishments.config.Offense offense, Draft current,
-                          long suggestedDuration, java.util.function.Consumer<Draft> onDraft) {
+                          long suggestedDuration, String reason, java.util.function.Consumer<Draft> onDraft) {
         Draft initial = current != null && current.type() == type ? current : new Draft(type, suggestedDuration, "", "");
-        new QuickPunishMenu(gui, p, parent, t, type, null, 0, null, onDraft, offense, initial).open();
+        new QuickPunishMenu(gui, p, parent, t, type, null, 0, null, onDraft, offense, initial, reason).open();
     }
 
     /** Punish from a case (case workflow): evidence and notes go on the case, the case stays open. */
     static void openForCase(Gui gui, Player p, Menu parent, Target t, PunishType type, Case c, long activeCaseEvidence, Runnable afterIssue) {
-        new QuickPunishMenu(gui, p, parent, t, type, c, activeCaseEvidence, afterIssue, null, null, null).open();
+        // the reason is the case's incident description: written once, when the case was opened
+        String reason = Text.reasonFrom(c.description(), gui.settings().cases.maxReason());
+        new QuickPunishMenu(gui, p, parent, t, type, c, activeCaseEvidence, afterIssue, null, null, null, reason).open();
     }
 
     @Override
@@ -127,7 +136,15 @@ final class QuickPunishMenu extends Menu {
                         open();
                     }, this::open));
         }
-        set(12, Items.item(Material.WRITABLE_BOOK, Items.t("<gold><b>Reason" + (type == PunishType.KICK && !gui.settings().quick.requireReason() ? " <gray>(optional)" : "")),
+        if (fixedReason != null) {
+            List<Component> rl = new ArrayList<>();
+            rl.add(Items.t("<gray>Shown to the player and recorded in history."));
+            for (String line : NotesWrap.wrap(fixedReason, 40)) rl.add(Items.t("<white><v>", "v", line));
+            rl.add(Items.t("<dark_gray>It is the incident description of the case,"));
+            rl.add(Items.t("<dark_gray>so you only write it once."));
+            set(12, Items.item(Material.WRITABLE_BOOK, Items.t("<gold><b>Reason <gray>(from the incident description)"), rl),
+                    (p, k) -> gui.messages().sendInfo(p, "The reason is the incident description of the case; there is nothing to enter here."));
+        } else set(12, Items.item(Material.WRITABLE_BOOK, Items.t("<gold><b>Reason" + (type == PunishType.KICK && !gui.settings().quick.requireReason() ? " <gray>(optional)" : "")),
                 reason.isBlank() ? List.of(Items.t("<red>Required - click to enter")) : NotesWrap.wrap(reason, 40).stream().map(s -> Items.t("<white><v>", "v", s)).toList()),
                 (p, k) -> gui.prompts().ask(p, "Type the reason shown to the player and recorded in history.", gui.settings().cases.minReason(),
                         gui.settings().cases.maxReason(), text -> {
@@ -161,14 +178,15 @@ final class QuickPunishMenu extends Menu {
                         open();
                     }, this::open));
         }
-        boolean ready = (!type.canBeTimed() || duration != 0) && (reason.length() >= gui.settings().cases.minReason() || (type == PunishType.KICK && !gui.settings().quick.requireReason()))
+        boolean ready = (!type.canBeTimed() || duration != 0)
+                && (fixedReason != null || reason.length() >= gui.settings().cases.minReason() || (type == PunishType.KICK && !gui.settings().quick.requireReason()))
                 && (!needsEvidence || !evidence.isEmpty());
         if (draftMode) {
             // Create Case screen: keep the choice on the draft and go back; the case and the punishment are created together on Submit
             set(40, Items.item(ready ? Material.LIME_CONCRETE : Material.RED_CONCRETE, Items.t(ready ? "<green><b>USE THIS PUNISHMENT" : "<red><b>Incomplete"),
                     List.of(Items.t("<gray>Kept on the new case."), Items.t("<gray>Nothing is issued until you submit the case."))), (p, k) -> {
                 if (!ready) {
-                    gui.messages().sendError(p, "Choose a duration and enter a reason first.");
+                    gui.messages().sendError(p, fixedReason != null ? "Choose a duration first." : "Choose a duration and enter a reason first.");
                     return;
                 }
                 onDraft.accept(new Draft(type, type.canBeTimed() ? duration : 0, reason.isBlank() ? "No reason given" : reason, note));
@@ -178,7 +196,8 @@ final class QuickPunishMenu extends Menu {
         set(40, Items.item(ready ? Material.LIME_CONCRETE : Material.RED_CONCRETE, Items.t(ready ? "<green><b>CONTINUE" : "<red><b>Incomplete"),
                 List.of(Items.t("<gray>You will be asked to confirm."))), (p, k) -> {
             if (!ready) {
-                gui.messages().sendError(p, "Choose a duration, enter a reason" + (needsEvidence ? " and add evidence" : "") + " first.");
+                gui.messages().sendError(p, fixedReason != null ? "Choose a duration" + (needsEvidence ? " and add evidence" : "") + " first."
+                        : "Choose a duration, enter a reason" + (needsEvidence ? " and add evidence" : "") + " first.");
                 return;
             }
             String r = reason.isBlank() ? "No reason given" : reason;
