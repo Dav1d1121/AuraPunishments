@@ -1,3 +1,32 @@
+# AuraPunishments 2.1.0 - Test report
+
+2.1.0 changes what staff see, not what the plugin does underneath. With the case workflow on, **/punish <player> no longer has punishment buttons** (every punishment goes through Create Case), the **offense screen is grouped and shows the rulebook class and article**, and the offense list is rebuilt from the TotemMC Network rulebook. The main-source diff between 2.0.0 and 2.1.0 is exactly seven files: the offense record, the offense catalog parser, the offense screen, the player screen, `offenses.yml`, the ban/kick wording in `messages.yml`, and `plugin.yml` (description). No storage, network, jail, Discord or enforcement code changed. The 2.0.0 report follows below.
+
+## 2.1.0 summary
+
+| Category | Result |
+|---|---|
+| **A. Automated tests, standalone SQLite**, on **both** API versions (`gradle test`: Paper API 26.3 + MockBukkit v26.3; `gradle test121`: Paper API 1.21.11 + MockBukkit v1.21) | **474 tests, 0 failures on each** (465 from 2.0.0, with the screen tests updated to the new layout, plus 9 new: the grouped offense screen, the player screen, an older `offenses.yml` still drawn as a plain grid, and 7 for the offense catalog) |
+| **B. The same 474 tests against a real MariaDB 10.11** (`gradle testMariadb`) | **474 run, 0 failures, 1 skipped** (SQLite-only by definition) |
+| **C. Live, real Paper 26.3** (real JailReloaded 1.2.2, LuckPerms, Towny, TownyChat, EssentialsX + Chat, CoreProtect, AuraCommandFilter; real TCP protocol clients) | **537/537 checks pass** in 10 phases: 13 (Create Case with the punishment) **63/63**; 12 (case workflow, now including the new player screen and offense screen) **116/116**; 8/9/10 = 98/11/22; 7/6/1/2/3 = 91/65/54/9/8 |
+| **D. Live, real Paper 1.21.11** | **Paper 1.21.11 (build 132): 523/524** - phases 13/12/8/9/10/7/6/1/2/3 = 63/116/98/11/22/91/51 of 52/54/9/8. The one miss is "AuraCommandFilter present": your AuraCommandFilter declares `api-version: 26.3` and Paper 1.21.11 refuses to load it; it is not part of AuraPunishments (same as in 1.3.2, 1.4.0 and 2.0.0). |
+| **E. Real-data upgrade** (data folders written by 1.0.0 and 1.x booted with the 2.1.0 jar, compared row by row) | **26/26 runtime checks on each server; 696 original rows (204 from 1.0.0 data across 12 tables, 492 from 1.x data across 16 tables): all identical** on 26.3 and on 1.21.11 |
+
+### What the new checks prove (real servers, real protocol clients, real chest menus)
+
+* The **/punish player screen** in case-workflow mode offers Create Case, View Cases, Submit Evidence, history, warnings, notes, jail status, release/revoke and Emergency Action, and offers **no** Issue Warning, Kick, Mute, Ban, IP Ban or Jail button and no "Quick punishments" hint (checked as the staff player's actual open inventory).
+* The **offense screen** shows the four group rows with their offenses, each button carrying its **class** and **rulebook article**; the old keys still work, so existing cases are unaffected; the Harassment button still selects only "Harassment & Bullying".
+* Creating a case with a punishment (phase 13) and punishing from an existing case (phase 12) behave as in 2.0.0: the incident description is the reason, evidence rules are enforced, the ban disconnects the player, the jail is held in JailReloaded.
+* Real-data upgrade: the server boots the older data with the new jar, the case, appeal, warning and punishment rows are unchanged.
+
+Unit/GUI level (MockBukkit): four groups of eight offenses with unique keys and no `§` in any rulebook reference; every Class III/IV offense is direct-eligible and every Class I/II is not; every suggested ladder step stays inside the offense's allowed punishment types and caps; the old keys (`harassment`, `cheating`, ...) still exist; the two legacy offenses are hidden and never drawn; an invalid group, a bad color or an unknown group reference is refused with a clear message; an older file without groups is drawn as the plain grid; the ban and IP-ban screens say TotemMC Network.
+
+### Not tested (said plainly)
+
+As in 2.0.0 (MySQL 8, BungeeCord, CrossChat, real Discord delivery, load/soak). The network lab was not re-run for 2.1.0 (no network code changed). The suggested punishment ladders in `offenses.yml` are a starting point written from the rulebook's classes; the rulebook leaves sentencing to internal guidelines, so they were not "tested against policy" - tune them to your guidelines.
+
+---
+
 # AuraPunishments 2.0.0 - Test report
 
 2.0.0 changes one thing in the case workflow: **the incident description is written once** and is the reason of the punishment issued from the case. Everything else is the 1.4.0 release unchanged (its report follows below, including the 112-check live network lab, which was not repeated because no network code changed: the main-source diff between 1.4.0 and 2.0.0 is exactly three files: the Create Case screen, the punishment screen and one text helper, plus the version number).

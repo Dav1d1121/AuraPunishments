@@ -1,0 +1,71 @@
+== phase 13 ==
+PASS a fresh install is in the case workflow  -- CASEWORK
+PASS owner review is OFF on a fresh install (review.enabled: false)
+PASS the staff dashboard opened  -- Punishments dashboard
+PASS its owner-review buttons are out of the way
+PASS /ap help does not list /ap review while review is off
+PASS target screen for LiveAlpha19225  -- Punish: LiveAlpha19225
+PASS the New case screen opened  -- New case: LiveAlpha19225
+PASS dialog is waiting for the incident description  -- screen: 
+PASS dialog is waiting for the evidence link  -- screen: 
+PASS in the punishment list the IP Ban entry is a locked (grey) button  -- slot 14 GRAY_DYE
+PASS while Mute is available
+PASS dialog is waiting for the incident description  -- screen: 
+PASS dialog is waiting for the evidence link  -- screen: 
+PASS the usual list of punishments opened for the new case  -- Punishment for the new case
+PASS the usual Mute screen opened, tied to the new case  -- Mute for the new case: LiveAlpha19225
+PASS dialog is waiting for the duration  -- screen: 
+PASS the Reason slot asks for nothing: the incident description is the reason
+PASS back on the New case screen  -- New case: LiveAlpha19225
+PASS nothing has been issued yet
+PASS one confirmation for the case and the punishment  -- Confirm: Mute LiveAlpha19225
+PASS the new case opened  -- Case AP-0001
+PASS the case and the mute exist together; the mute is ACTIVE, STANDARD (no court), linked to the case  -- Punishment[id=1, type=MUTE, status=ACTIVE, targetUuid=4c14ec35-48eb-3a84-8233-5cf10b948182, targetName=LiveAlpha19225, ip=null, reason=Repeatedly harassed other players in the global chat 19225, issuerUuid=633141b0-06c8-3078-85e4-4f70ea3c5da0, issuerName=LiveStaff1319225, issuedAt=1795896880330, expiresAt=1795900480330, endedAt=null, endedBy=null, endReason=null, caseId=1, source=STANDARD, offenseKey=harassment, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=398495ca-6867-46c4-8ce0-366a9863a89d, origin=srv-0823ab5b, opId=3d7485f9-8a6a-4fe3-951e-4560941448ba, jailPrisonerId=null, jailName=null, jailState=null, jailError=null, jailOrigin=null]
+PASS the mute's reason is the incident description, typed once  -- Repeatedly harassed other players in the global chat 19225
+PASS the case is OPEN with its evidence  -- Case[id=1, status=OPEN, kind=STANDARD, accusedUuid=4c14ec35-48eb-3a84-8233-5cf10b948182, accusedName=LiveAlpha19225, offenseKey=harassment, severity=MODERATE, description=Repeatedly harassed other players in the global chat 19225, context=null, prosecutorUuid=633141b0-06c8-3078-85e4-4f70ea3c5da0, prosecutorName=LiveStaff1319225, judgeUuid=null, judgeName=null, trialAt=null, hearingRef=null, verdict=null, verdictReason=null, verdictByName=null, verdictAt=null, overturned=false, createdAt=1795896880320, updatedAt=1795896880320, closedAt=null, version=0, appealTicket=null, uid=bca4386b-7c01-4ca2-9804-3c386ff7a262, origin=srv-0823ab5b]
+PASS the mute is enforced at once
+PASS the muted player cannot chat and is told so  -- [ClientboundSystemChatPacket|[AuraPunishments] You are muted and cannot do that. (Expires: 2026-11-28 21:14 UTC (59m left))]
+PASS NO owner review was created
+PASS the case timeline shows the case being opened and the punishment issued
+PASS no court rows: no custody, no verdict
+PASS target screen for LiveBravo19225  -- Punish: LiveBravo19225
+PASS the New case screen opened  -- New case: LiveBravo19225
+PASS dialog is waiting for the incident description  -- screen: 
+PASS dialog is waiting for the evidence link  -- screen: 
+PASS the usual list of punishments opened for the new case  -- Punishment for the new case
+PASS the usual Jail screen opened, tied to the new case  -- Jail Sentence for the new case: LiveBravo19225
+PASS dialog is waiting for the duration  -- screen: 
+PASS the Reason slot asks for nothing: the incident description is the reason
+PASS back on the New case screen  -- New case: LiveBravo19225
+PASS confirmation  -- Confirm: Jail Sentence LiveBravo19225
+PASS the jail punishment is recorded as HELD  -- Punishment[id=2, type=JAIL, status=ACTIVE, targetUuid=eaa76286-04d0-31f1-aa27-e7368eae952a, targetName=LiveBravo19225, ip=null, reason=Repeatedly harassed other players in the global chat 19225, issuerUuid=633141b0-06c8-3078-85e4-4f70ea3c5da0, issuerName=LiveStaff1319225, issuedAt=1795896906765, expiresAt=1795898706765, endedAt=null, endedBy=null, endReason=null, caseId=2, source=STANDARD, offenseKey=harassment, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=177be4e4-d7f0-4688-987b-805add3d723b, origin=srv-0823ab5b, opId=69c27fae-ad3f-4fe9-a69c-eae30c03eeb1, jailPrisonerId=1e7fe4b3-882a-44cb-ae76-ecaff5b81754, jailName=testjail, jailState=HELD, jailError=null, jailOrigin=null]
+PASS JailReloaded really holds the player (its own API says so)
+PASS the jail's reason is the incident description  -- Repeatedly harassed other players in the global chat 19225
+PASS linked to the new case, not pretrial custody  -- Punishment[id=2, type=JAIL, status=ACTIVE, targetUuid=eaa76286-04d0-31f1-aa27-e7368eae952a, targetName=LiveBravo19225, ip=null, reason=Repeatedly harassed other players in the global chat 19225, issuerUuid=633141b0-06c8-3078-85e4-4f70ea3c5da0, issuerName=LiveStaff1319225, issuedAt=1795896906765, expiresAt=1795898706765, endedAt=null, endedBy=null, endReason=null, caseId=2, source=STANDARD, offenseKey=harassment, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=177be4e4-d7f0-4688-987b-805add3d723b, origin=srv-0823ab5b, opId=69c27fae-ad3f-4fe9-a69c-eae30c03eeb1, jailPrisonerId=1e7fe4b3-882a-44cb-ae76-ecaff5b81754, jailName=testjail, jailState=HELD, jailError=null, jailOrigin=null]
+PASS still no owner review
+PASS /ap unjail releases the player  -- [ClientboundSystemChatPacket|[AuraPunishments] Reversal on case AP-0002 (LiveBravo19225): Jail Sentence #2 revoked: Released at the end of the live test 19225, ClientboundSetEquipmentPacket, ClientboundSystemChatPacket|[AuraPunishments] Custody ended: LiveBravo19225 (case -) - Released from jail, ClientboundSystemChatPacket|[AuraPunishments] LiveBravo19225 released from jail (punishment #2)., ClientboundUpdateAttributesPacket, ClientboundTrackedWaypointPacket, ClientboundEntityPositionSyncPacket, ClientboundSetTimePacket]
+PASS target screen for LiveCharlie19225  -- Punish: LiveCharlie19225
+PASS the New case screen opened  -- New case: LiveCharlie19225
+PASS dialog is waiting for the incident description  -- screen: 
+PASS dialog is waiting for the evidence link  -- screen: 
+PASS the usual list of punishments opened for the new case  -- Punishment for the new case
+PASS the usual Ban screen opened, tied to the new case  -- Ban for the new case: LiveCharlie19225
+PASS dialog is waiting for the duration  -- screen: 
+PASS the Reason slot asks for nothing: the incident description is the reason
+PASS back on the New case screen  -- New case: LiveCharlie19225
+PASS confirmation  -- Confirm: Ban LiveCharlie19225
+PASS the ban was recorded
+PASS the ban's reason is the incident description  -- Repeatedly harassed other players in the global chat 19225
+PASS the case's evidence satisfied the ban's evidence requirement; ban ACTIVE and linked  -- Punishment[id=3, type=BAN, status=ACTIVE, targetUuid=b163ad0b-822a-3dc5-a65b-8e838773758c, targetName=LiveCharlie19225, ip=null, reason=Repeatedly harassed other players in the global chat 19225, issuerUuid=633141b0-06c8-3078-85e4-4f70ea3c5da0, issuerName=LiveStaff1319225, issuedAt=1795896934114, expiresAt=1796501734114, endedAt=null, endedBy=null, endReason=null, caseId=3, source=STANDARD, offenseKey=harassment, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=9f3752c4-a0eb-44cf-9621-d6a9b1b47a6c, origin=srv-0823ab5b, opId=70c6968a-7d94-4404-97ad-c996eee3e6b9, jailPrisonerId=null, jailName=null, jailState=null, jailError=null, jailOrigin=null]
+PASS the online player was disconnected with the ban screen  -- ClientboundDisconnectPacket ClientboundDisconnectPacket[reason=empty[siblings=[literal{You are banned from TotemMC Network}[style={color=red,bold}], literal{
+}, literal{
+}, literal{Reason: }[style={color=gray}, siblings=[literal{Repeatedly harassed other players in the global chat 19225}[style={color=white}]]], literal{
+}, literal{Expires: }[style={color=gray}, siblings=[literal{2026-12-05 20:15 UTC (6d23h59m left)}[style={color=white}]]], literal{
+}, literal{Reference: }[style={color=gray}, siblings=[literal{#3}[style={color=white}]]], literal{
+}, literal{
+}, literal{If you believe this is a mistake, appeal in our Discord.}[style={color=gray}]]]]
+PASS and no owner review exists for it
+PASS three cases exist, each open, each with exactly one linked punishment
+PASS the audit chain is intact
+PASS no pending operation is left over
+== phase 13: 63 passed, 0 failed ==

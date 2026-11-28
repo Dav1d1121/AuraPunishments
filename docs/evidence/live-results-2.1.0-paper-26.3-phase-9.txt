@@ -1,0 +1,13 @@
+== phase 9 ==
+PASS the latest schema and the judicial system still OFF after the restart
+PASS every record survived: punishments, evidence, appeals and audit entries are all still there
+PASS the audit chain still verifies
+PASS the mute is still enforced (loaded into the cache at start)
+PASS the offline player's jail punishment is still live after the restart (reconciled against JailReloaded, not guessed)  -- Punishment[id=6, type=JAIL, status=ACTIVE, targetUuid=1269b357-9f12-3ce3-b55f-ddcb4512b355, targetName=LiveOffJ42410, ip=null, reason=Jailing an offline player before the restart, issuerUuid=118c7d33-e8b6-3dfd-8b31-464f28e766a3, issuerName=LiveStaff842410, issuedAt=1795896348205, expiresAt=1795917948205, endedAt=null, endedBy=null, endReason=null, caseId=null, source=STANDARD, offenseKey=null, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=b42f141e-045a-4c39-91ad-a88f09483983, origin=srv-e3a21065, opId=f2eac064-f493-4328-92e4-73278f6f135c, jailPrisonerId=02d8a8fb-a8a8-41e9-b5d1-56d4155f3f48, jailName=testjail, jailState=PENDING_PLACEMENT, jailError=null, jailOrigin=null]
+PASS JailReloaded still holds them
+PASS no pending operation is stuck
+PASS when the jailed player logs in, JailReloaded places them in the jail
+PASS the record now says HELD  -- HELD
+PASS an unjail after the restart works
+PASS the mute from before the restart is still blocking chat
+== phase 9: 11 passed, 0 failed ==
