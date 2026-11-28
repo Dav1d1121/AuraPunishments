@@ -2,6 +2,16 @@
 
 (This file was accidentally emptied in the 1.2.0 release commit; it is rebuilt here from the release notes and commit history. Nothing else was affected.)
 
+## 2.1.0 - the player screen is the case workflow; offenses from the TotemMC rulebook
+**Changed**
+* **`/punish <player>` has no punishment buttons any more** (case workflow on). Create Case comes first and is the way to deal a punishment; Release / Revoke, History, Warnings, Staff Notes, Jail Status and Appeals are arranged under it, and **Emergency Action stays** (it is the one action that skips a case). The screen was re-arranged to be cleaner: three case buttons, five record buttons, then lifting and the emergency action. With `casework.enabled: false` (or the judicial system on) the screen is as before. The `/ap` punishment commands are unchanged.
+* **The offense screen** ("Choose the offense") is now one **coloured, labelled row per group**; each button shows its **class** (I Minor - IV Critical), the **rulebook sections** it comes from, what it may lead to, the suggested first-offense punishment and the evidence it needs. The court wording ("Judicial process", "direct punishment possible") only shows while the court is on. An older `offenses.yml` without groups is still drawn as the plain grid.
+* **A new offense catalog from the TotemMC Network rulebook v1.0**: 32 offenses in four groups - *Conduct & Communication*, *Fair Play & Economy*, *Property, Territory & PvP*, *Accounts & Safety* - covering the network, Survival, Towny, Skyblock and Discord articles, with classes I-IV and cautious suggested escalations (always only suggestions). See [OFFENSES.md](OFFENSES.md). Offenses that existed before keep their keys (two, "Towny Rule Violation" and "Severe Malicious Activity", are hidden from the screen but still shown on the cases that used them).
+* The ban and IP-ban screens say **"banned from TotemMC Network"** (was "Aurehaven"); the plugin description likewise.
+* `offenses.yml` gained `groups:` and, per offense, `group:`, `reference:` and `hidden:`.
+
+**Upgrade:** replace the jar and restart. Your `offenses.yml` and `messages.yml` are never overwritten, so to get the new catalog and wording **back them up, copy the two files from the `config/` folder of the zip over yours, and run `/ap reload`**. Nothing else changes: schema v4, no migration, no new permissions.
+
 ## 2.0.0 - the incident description is written once
 **Changed (case workflow)**
 * **No second text entry.** The incident description you write when opening a case is now also the **reason** of the punishment you issue from it - in the Create Case screen and with the **Punish** button on an existing case. The punishment screen shows it (and asks only for the duration and an optional staff note); **Use this punishment** is available at once. Editing the description before you submit changes the reason with it. The Punishment button on the New case screen waits until the description has been written.

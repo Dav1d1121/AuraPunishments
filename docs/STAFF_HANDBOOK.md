@@ -185,3 +185,7 @@ Punishments are final the moment you issue them, and you will not see Create Cas
 ## Writing the description once (2.0.0)
 
 When you punish from a case (the **Punishment** button on the New case screen, or **Punish** on an existing case) you do **not** type a reason: the case's **incident description** is the reason. Write it so the player can read it - it appears on their ban or kick screen, in their warning and in history. Internal remarks belong in the **staff note** or in the evidence descriptions. Over 250 characters it is shortened (at a word) for the player; the case keeps the full text and the confirmation screen shows what the player will see.
+
+## The player screen and the offense list (2.1.0)
+
+`/punish <player>` is now the case workflow: **Create Case** first, then the player's History, Warnings, Staff Notes, Jail Status and Appeals, **Release / Revoke** to lift a punishment, and **Emergency Action** for the rare urgent protective mute or ban that cannot wait for a case. There are no one-click punishment buttons any more - to punish, open a case, choose the offense, write what happened, add the evidence and choose the punishment on the same screen. On the offense screen each button shows its **class** (I Minor to IV Critical), the **rulebook sections**, what it may lead to and the evidence it needs; the "first offense" line is only a suggestion - you decide, weighing severity, intent, history and evidence (rulebook 7.05). See [OFFENSES.md](OFFENSES.md).

@@ -12,8 +12,8 @@ casework:
 
 ## What staff do
 
-1. `/punish <player>` -> **Create Case** (the first button on the screen).
-2. Choose the offense, write what happened (**the incident description - you write it once**: it is also the reason the player sees if you punish), add evidence (links, screenshots, chat logs, CoreProtect lookups ...) and, if you like, notes.
+1. `/punish <player>` -> **Create Case** (the first button on the screen; since 2.1.0 the screen has **no** one-click punishment buttons - everything is dealt from a case).
+2. Choose the offense (a screen of coloured rows - see [OFFENSES.md](OFFENSES.md) - each button shows its class and the rulebook sections), write what happened (**the incident description - you write it once**: it is also the reason the player sees if you punish), add evidence (links, screenshots, chat logs, CoreProtect lookups ...) and, if you like, notes.
 3. **Choose the punishment on the same screen (1.3.2):** press **6. Punishment** -> the usual list (Warning, Kick, Mute, Ban, IP Ban, Jail; types the offense does not allow are greyed out and the offense's recommendation for this player's history is shown) -> the usual punishment screen: duration and an optional staff note (**there is no reason to type: it is the incident description from step 2**) -> **Use this punishment**. The Punishment button waits until the description is written. You are back on the case screen, which now shows the punishment (Shift+Click removes it). Nothing has been saved or issued yet.
 4. **Submit case + punishment** -> one confirmation. The case is opened **and** the punishment issued **in one step**: either both exist afterwards or neither does (a refused punishment - an active ban already exists, a limit, JailReloaded missing - leaves no half-made case, so you can correct the draft and submit again). If you choose no punishment, only the case is opened and you can punish from it later with **Punish** on the case screen: choose the type -> duration (optionally more evidence and a note) -> **Continue** -> **Confirm**. The reason is again the case's incident description.
 5. The punishment **takes effect immediately and is final**, with **no owner approval** (no review record is created for a punishment issued from a case, whatever `review.enabled` says). It is linked to the case. **The case stays open**: you can keep adding evidence and notes, see the punishment on the case, record an appeal against it, and close the case when you are done (**Change status -> Closed**, with a reason).
@@ -27,18 +27,28 @@ The **incident description** is the case's text *and* the **reason** of every pu
 * A reason may be up to `cases.max-reason-length` (250) characters, a description up to `max-description-length` (400). A longer description is cut at the last whole word and ends with "..." **for the player** (the confirmation screen shows exactly what they will see, and says so); the case keeps the full text.
 * Change the description on the New case screen before you submit and the reason follows. Punishing from an existing case uses the description the case has.
 * What you write is shown to the player, so keep internal remarks (coordinates, other players' names, evidence notes) in the **staff note** or the evidence descriptions, not in the description.
-* The **quick buttons** and `/ap` commands have no case, so they still ask for a reason.
+* The `/ap` punishment commands have no case, so they still ask for a reason.
 
-## What the quick buttons do
+## The player screen (2.1.0)
 
-They are still there. **Issue Warning / Kick / Mute / Ban / IP Ban / Jail** and `/ap warn|kick|mute|ban|ipban|jail` work exactly as with the judicial system off: one click, no case, evidence and note attached to the punishment itself. Use them for routine things; open a case when the matter deserves a record, evidence and follow-up.
+`/punish <player>` no longer has Issue Warning / Kick / Mute / Ban / IP Ban / Jail buttons. With the case workflow on it shows:
 
-Administrators who want bans (or any type) to *always* come from a case list those types:
+```
+                          [ player ]
+     Create Case      View Cases      Submit Evidence
+   History   Warnings   Staff Notes   Jail Status   Appeals
+     Release / Revoke                  Emergency Action
+                     [ the player's open cases ]
+```
+
+* **Create Case** is how every punishment is dealt. **Release / Revoke** lifts one. **Emergency Action** stays: it is the one action that deliberately skips a case (a short protective mute or ban, auto-expiring, reviewed by senior staff afterwards - rulebook 7.14).
+* The old one-click buttons come back on their own if the case workflow is switched off (`casework.enabled: false`), so a server without cases can still punish from the GUI. With the judicial system on, the court screen is unchanged.
+* The `/ap warn|kick|mute|ban|ipban|jail` **commands are unchanged** (console, scripts and bots keep working; they have no case, so they ask for a reason). To make the server refuse them for chosen types:
 
 ```yaml
 casework:
   enabled: true
-  require-case-for: [BAN, IPBAN, JAIL]   # quick buttons and /ap commands refuse these with an explanation
+  require-case-for: [BAN, IPBAN, JAIL]   # the /ap commands refuse these with an explanation
 ```
 
 ## What is checked when you punish from a case

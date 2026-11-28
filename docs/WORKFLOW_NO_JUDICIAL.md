@@ -2,6 +2,8 @@
 
 For staff. Nothing here needs a case. Every action takes effect immediately and is final; it stays on record, can be revoked with a reason, and can be appealed.
 
+> **Note (2.1.0):** these one-click buttons are on the player screen only while the case workflow is **off** (`casework.enabled: false`). With the case workflow on - the default - the screen has no punishment buttons and punishments are dealt from a case ([WORKFLOW_CASEWORK.md](WORKFLOW_CASEWORK.md)).
+
 ## Punishing (the normal way)
 
 `/punish <player>` -> choose the punishment -> set a duration (timed types), enter the reason in the dialog, optionally add **evidence** and a **staff note**, press CONTINUE and then CONFIRM. The confirmation screen says the punishment is immediate and final.
