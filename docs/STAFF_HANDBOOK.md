@@ -181,3 +181,7 @@ Punishments are final the moment you issue them, and you will not see Create Cas
 * A **jailed** player is moved to the jail server automatically and cannot move, build, fight, chat or use commands until the jail has them; releasing them (`/ap unjail`) works from any server and sends them back.
 * If you see *"The database is unavailable right now. Nothing was changed."*, nothing was recorded: wait a minute and try again.
 * If the jail server is down you are told *"Nobody was jailed"*; use another punishment for now.
+
+## Writing the description once (2.0.0)
+
+When you punish from a case (the **Punishment** button on the New case screen, or **Punish** on an existing case) you do **not** type a reason: the case's **incident description** is the reason. Write it so the player can read it - it appears on their ban or kick screen, in their warning and in history. Internal remarks belong in the **staff note** or in the evidence descriptions. Over 250 characters it is shortened (at a word) for the player; the case keeps the full text and the confirmation screen shows what the player will see.

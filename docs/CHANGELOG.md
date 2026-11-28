@@ -2,6 +2,15 @@
 
 (This file was accidentally emptied in the 1.2.0 release commit; it is rebuilt here from the release notes and commit history. Nothing else was affected.)
 
+## 2.0.0 - the incident description is written once
+**Changed (case workflow)**
+* **No second text entry.** The incident description you write when opening a case is now also the **reason** of the punishment you issue from it - in the Create Case screen and with the **Punish** button on an existing case. The punishment screen shows it (and asks only for the duration and an optional staff note); **Use this punishment** is available at once. Editing the description before you submit changes the reason with it. The Punishment button on the New case screen waits until the description has been written.
+* A description longer than a reason may be (250 characters) is cut at the last whole word with an ellipsis for the player; the case keeps everything you wrote, and the confirmation screen shows exactly what the player will see.
+* Quick punishments (the buttons on a player's screen without a case, and `/ap warn|kick|mute|ban|ipban|jail`) are unchanged: they ask for a reason, because there is no case to take it from.
+* Nothing else changed: the network release (1.4.0) is included exactly as shipped; schema v4, no migration, no new permissions, no new settings.
+
+**Upgrade:** replace the jar and restart.
+
 ## 1.4.0 - network release: one shared database, network-wide enforcement, network jail
 Read [NETWORK_DEPLOYMENT.md](NETWORK_DEPLOYMENT.md). **A single server changes nothing** (SQLite, no new required setting); everything below is opt-in with `database.type: mariadb | mysql`.
 

@@ -279,6 +279,8 @@ final class Phase13 {
         t.check("/ap help does not list /ap review while review is off", !staff.saw("/ap review"), "");
     }
 
+    private static final String DESCRIPTION = "Repeatedly harassed other players in the global chat ";
+
     /** Open the wizard for this player, choose Harassment, describe it and add evidence (leaves the New case screen open). */
     private void draftCase(String player) throws Exception {
         cmd(staff, "punish " + player); // the player is already connected: a second login would kick the first one
@@ -288,14 +290,14 @@ final class Phase13 {
         press(staff, "1. Offense");
         press(staff, "Harassment");
         press(staff, "3. Incident description");
-        answer(staff, "the incident description", "Repeatedly harassed other players in the global chat " + run);
+        answer(staff, "the incident description", DESCRIPTION + run);
         press(staff, "5. Evidence");
         press(staff, "external link");
         answer(staff, "the evidence link", "https://example.com/live-p13-" + player + ".png");
     }
 
     /** Punishment button -> the usual chooser -> the usual punishment screen -> duration/reason -> "Use this punishment". */
-    private void choose(String type, String duration, String reason) throws Exception {
+    private void choose(String type, String duration) throws Exception {
         press(staff, "6. Punishment");
         t.check("the usual list of punishments opened for the new case", waitTitle(staff, "Punishment for the new case", 4000), title(staff));
         press(staff, type);
@@ -304,8 +306,10 @@ final class Phase13 {
             press(staff, "Custom duration");
             answer(staff, "the duration", duration);
         }
+        // 2.0.0: there is nothing to type here - the reason is the incident description written on the previous screen
         press(staff, "Reason");
-        answer(staff, "the reason", reason);
+        Thread.sleep(600);
+        t.check("the Reason slot asks for nothing: the incident description is the reason", !staff.dialogOpen(), "");
         press(staff, "USE THIS PUNISHMENT");
         t.check("back on the New case screen", waitTitle(staff, "New case", 4000), title(staff));
     }
@@ -325,11 +329,11 @@ final class Phase13 {
         press(staff, "1. Offense");
         press(staff, "Harassment");
         press(staff, "3. Incident description");
-        answer(staff, "the incident description", "Repeatedly harassed other players in the global chat " + run);
+        answer(staff, "the incident description", DESCRIPTION + run);
         press(staff, "5. Evidence");
         press(staff, "external link");
         answer(staff, "the evidence link", "https://example.com/live-p13-mute.png");
-        choose("Mute", "1h", "Harassing other players in global chat " + run);
+        choose("Mute", "1h");
         t.check("nothing has been issued yet", count("SELECT COUNT(*) FROM punishments WHERE target_name='" + tMute + "'") == 0 && count("SELECT COUNT(*) FROM cases") == 0, "");
         press(staff, "SUBMIT CASE");
         t.check("one confirmation for the case and the punishment", waitTitle(staff, "confirm", 4000), title(staff));
@@ -339,6 +343,8 @@ final class Phase13 {
         Case cs = mute == null ? null : t.ap.core().db.txSync(cn -> Repo.Cases.get(cn, mute.caseId()));
         t.check("the case and the mute exist together; the mute is ACTIVE, STANDARD (no court), linked to the case", mute != null && cs != null && mute.status() == PunishStatus.ACTIVE
                 && mute.source().name().equals("STANDARD") && mute.caseId() == cs.id(), String.valueOf(mute));
+        t.check("the mute's reason is the incident description, typed once", mute != null && mute.reason().equals(DESCRIPTION + run) && cs != null && cs.description().equals(DESCRIPTION + run),
+                String.valueOf(mute == null ? null : mute.reason()));
         t.check("the case is OPEN with its evidence", cs != null && cs.status() == CaseStatus.OPEN && t.ap.core().db.txSync(cn -> Repo.Evidences.countActive(cn, cs.id())) == 1, String.valueOf(cs));
         t.check("the mute is enforced at once", t.ap.punishments().muteFor(Phase8.uuidOf(tMute)).isPresent(), "");
         target.clear();
@@ -353,7 +359,7 @@ final class Phase13 {
     private void jailFromCreateCase() throws Exception {
         login(tJail, "aurapunishments.level.1");
         draftCase(tJail);
-        choose("Jail", "30m", "Griefing the shared farm area " + run);
+        choose("Jail", "30m");
         press(staff, "SUBMIT CASE");
         t.check("confirmation", waitTitle(staff, "confirm", 4000), title(staff));
         press(staff, "CONFIRM");
@@ -367,6 +373,7 @@ final class Phase13 {
         }, 12000), String.valueOf(latest(tJail, PunishType.JAIL)));
         Punishment j = latest(tJail, PunishType.JAIL);
         t.check("JailReloaded really holds the player (its own API says so)", t.onMain(() -> JailsAPI.getJailManager().isPlayerJailed(Phase8.uuidOf(tJail))), "");
+        t.check("the jail's reason is the incident description", j != null && j.reason().equals(DESCRIPTION + run), String.valueOf(j == null ? null : j.reason()));
         t.check("linked to the new case, not pretrial custody", j != null && j.caseId() != null && j.custodyId() == null && count("SELECT COUNT(*) FROM custody") == 0, String.valueOf(j));
         t.check("still no owner review", count("SELECT COUNT(*) FROM reviews") == 0, "");
         cmd(staff, "ap unjail " + tJail + " Released at the end of the live test " + run);
@@ -382,7 +389,7 @@ final class Phase13 {
     private void banFromCreateCase() throws Exception {
         McClient target = login(tBan, "aurapunishments.level.1");
         draftCase(tBan);
-        choose("Ban", "7d", "Repeated harassment of other players " + run);
+        choose("Ban", "7d");
         press(staff, "SUBMIT CASE");
         t.check("confirmation", waitTitle(staff, "confirm", 4000), title(staff));
         press(staff, "CONFIRM");
@@ -394,6 +401,7 @@ final class Phase13 {
             }
         }, 10000), "");
         Punishment ban = latest(tBan, PunishType.BAN);
+        t.check("the ban's reason is the incident description", ban != null && ban.reason().equals(DESCRIPTION + run), String.valueOf(ban == null ? null : ban.reason()));
         t.check("the case's evidence satisfied the ban's evidence requirement; ban ACTIVE and linked", ban != null && ban.status() == PunishStatus.ACTIVE && ban.caseId() != null, String.valueOf(ban));
         t.check("the online player was disconnected with the ban screen", waitFor(() -> target.disconnected != null, 8000) && target.disconnected.toLowerCase().contains("banned"), String.valueOf(target.disconnected));
         t.check("and no owner review exists for it", count("SELECT COUNT(*) FROM reviews") == 0, "");

@@ -1,3 +1,9 @@
+# AuraPunishments 2.0.0 - Release notes
+
+**Write the incident description once.** When you open a case and punish from it, the incident description is also the punishment's reason: the punishment screen no longer asks for it again (duration and an optional staff note only), and the same on the **Punish** button of an existing case. Edit the description and the reason follows; a description longer than a reason may be (250 characters) is cut at a whole word for the player and kept in full on the case. Quick punishments without a case still ask for a reason. Everything from 1.4.0 (shared database, network jail, import, outage policy) is included unchanged. [WORKFLOW_CASEWORK.md](WORKFLOW_CASEWORK.md), [CHANGELOG.md](CHANGELOG.md)
+
+---
+
 # AuraPunishments 1.4.0 - Release notes
 
 **One punishment system for the whole network.** Run the same jar on every backend, point them at one MariaDB/MySQL database, and a ban, mute, warning, kick or jail made on any server is in force on all of them - for players who are online, offline or about to log in. A single server keeps using SQLite and changes nothing. [NETWORK_DEPLOYMENT.md](NETWORK_DEPLOYMENT.md)

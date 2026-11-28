@@ -13,12 +13,21 @@ casework:
 ## What staff do
 
 1. `/punish <player>` -> **Create Case** (the first button on the screen).
-2. Choose the offense, write what happened, add evidence (links, screenshots, chat logs, CoreProtect lookups ...) and, if you like, notes.
-3. **Choose the punishment on the same screen (1.3.2):** press **6. Punishment** -> the usual list (Warning, Kick, Mute, Ban, IP Ban, Jail; types the offense does not allow are greyed out and the offense's recommendation for this player's history is shown) -> the usual punishment screen: duration, reason, optional note -> **Use this punishment**. You are back on the case screen, which now shows the punishment (Shift+Click removes it). Nothing has been saved or issued yet.
-4. **Submit case + punishment** -> one confirmation. The case is opened **and** the punishment issued **in one step**: either both exist afterwards or neither does (a refused punishment - an active ban already exists, a limit, JailReloaded missing - leaves no half-made case, so you can correct the draft and submit again). If you choose no punishment, only the case is opened and you can punish from it later with **Punish** on the case screen: choose the type -> duration, reason, (optionally more evidence and a note) -> **Continue** -> **Confirm**.
+2. Choose the offense, write what happened (**the incident description - you write it once**: it is also the reason the player sees if you punish), add evidence (links, screenshots, chat logs, CoreProtect lookups ...) and, if you like, notes.
+3. **Choose the punishment on the same screen (1.3.2):** press **6. Punishment** -> the usual list (Warning, Kick, Mute, Ban, IP Ban, Jail; types the offense does not allow are greyed out and the offense's recommendation for this player's history is shown) -> the usual punishment screen: duration and an optional staff note (**there is no reason to type: it is the incident description from step 2**) -> **Use this punishment**. The Punishment button waits until the description is written. You are back on the case screen, which now shows the punishment (Shift+Click removes it). Nothing has been saved or issued yet.
+4. **Submit case + punishment** -> one confirmation. The case is opened **and** the punishment issued **in one step**: either both exist afterwards or neither does (a refused punishment - an active ban already exists, a limit, JailReloaded missing - leaves no half-made case, so you can correct the draft and submit again). If you choose no punishment, only the case is opened and you can punish from it later with **Punish** on the case screen: choose the type -> duration (optionally more evidence and a note) -> **Continue** -> **Confirm**. The reason is again the case's incident description.
 5. The punishment **takes effect immediately and is final**, with **no owner approval** (no review record is created for a punishment issued from a case, whatever `review.enabled` says). It is linked to the case. **The case stays open**: you can keep adding evidence and notes, see the punishment on the case, record an appeal against it, and close the case when you are done (**Change status -> Closed**, with a reason).
 
 A closed case can be reopened (Change status -> Under Review -> Open) and punished from again. Closing a case never lifts what was issued from it: the mute keeps running, the prisoner stays in jail.
+
+## One text, written once (2.0.0)
+
+The **incident description** is the case's text *and* the **reason** of every punishment issued from it: the ban/kick screen, the mute notice, the warning, the history and the Discord log show it. You never type it a second time. Things to know:
+
+* A reason may be up to `cases.max-reason-length` (250) characters, a description up to `max-description-length` (400). A longer description is cut at the last whole word and ends with "..." **for the player** (the confirmation screen shows exactly what they will see, and says so); the case keeps the full text.
+* Change the description on the New case screen before you submit and the reason follows. Punishing from an existing case uses the description the case has.
+* What you write is shown to the player, so keep internal remarks (coordinates, other players' names, evidence notes) in the **staff note** or the evidence descriptions, not in the description.
+* The **quick buttons** and `/ap` commands have no case, so they still ask for a reason.
 
 ## What the quick buttons do
 

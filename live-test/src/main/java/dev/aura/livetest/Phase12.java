@@ -350,9 +350,7 @@ final class Phase12 {
         t.check("the ban screen opened with the case as context", waitTitle(staff, "from " + caseA.ref(), 4000), title(staff));
         press(staff, "Custom duration");
         answer(staff, "the ban duration", "7d");
-        press(staff, "Reason");
-        answer(staff, "the ban reason", "Repeated harassment of other players " + run);
-        press(staff, "CONTINUE");
+        press(staff, "CONTINUE"); // 2.0.0: no reason to type - it is the case's incident description
         t.check("confirmation screen says the case stays open", waitTitle(staff, "confirm", 4000), title(staff));
         press(staff, "CONFIRM");
         t.check("the ban was recorded", waitFor(() -> {
@@ -363,6 +361,8 @@ final class Phase12 {
             }
         }, 8000), "");
         banA = latest(tAlpha, PunishType.BAN);
+        t.check("the ban's reason is the case's incident description (written once)", banA != null && banA.reason().equals(dev.aura.punishments.util.Text.reasonFrom(caseA.description(), 250)),
+                String.valueOf(banA == null ? null : banA.reason()) + " / " + caseA.description());
         t.check("it is final and immediate: ACTIVE, source STANDARD (no court), linked to the case, offense recorded", banA != null && banA.status() == PunishStatus.ACTIVE
                 && banA.source().name().equals("STANDARD") && banA.caseId() != null && banA.caseId() == caseA.id() && "harassment".equals(banA.offenseKey()), String.valueOf(banA));
         t.check("the online player was disconnected with the ban screen", waitFor(() -> alpha.disconnected != null, 8000) && alpha.disconnected.toLowerCase().contains("banned"),
@@ -399,8 +399,6 @@ final class Phase12 {
         t.check("the jail screen has the case as context", waitTitle(staff, "from " + caseB.ref(), 4000), title(staff));
         press(staff, "Custom duration");
         answer(staff, "the jail duration", "30m");
-        press(staff, "Reason");
-        answer(staff, "the jail reason", "Harassing the shop owners " + run);
         press(staff, "CONTINUE");
         press(staff, "CONFIRM");
         t.check("the jail punishment is recorded as HELD", waitFor(() -> {
@@ -412,6 +410,7 @@ final class Phase12 {
             }
         }, 10000), String.valueOf(latest(tBravo, PunishType.JAIL)));
         Punishment j = latest(tBravo, PunishType.JAIL);
+        t.check("the jail's reason is the case's incident description", j != null && j.reason().equals(dev.aura.punishments.util.Text.reasonFrom(caseB.description(), 250)), String.valueOf(j == null ? null : j.reason()));
         t.check("JailReloaded really holds the player (its own API says so)", t.onMain(() -> JailsAPI.getJailManager().isPlayerJailed(Phase8.uuidOf(tBravo))), "");
         t.check("it is a jail punishment linked to the case, not pretrial custody", j != null && j.caseId() != null && j.caseId() == caseB.id() && j.custodyId() == null
                 && count("SELECT COUNT(*) FROM custody") == 0, String.valueOf(j));
