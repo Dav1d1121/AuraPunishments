@@ -294,14 +294,18 @@ final class Phase12 {
         login(tAlpha, "aurapunishments.level.1");
         cmd(staff, "punish " + tAlpha);
         t.check("/punish opened the target screen", waitTitle(staff, tAlpha, 8000), title(staff));
-        for (String there : List.of("Create Case", "View Cases", "Submit Evidence", "Issue Warning", "Issue Kick", "Issue Mute", "Issue Ban", "Issue IP Ban", "Issue Jail",
-                "Emergency Action", "Punishment History", "Staff Notes", "Warnings", "Jail Status", "Appeals", "Release / Revoke")) {
+        // 2.1.0: every punishment goes through a case, so the screen has no punishment buttons - only the case, the record, lifting and the emergency action
+        for (String there : List.of("Create Case", "View Cases", "Submit Evidence", "Punishment History", "Warnings", "Staff Notes", "Jail Status", "Appeals",
+                "Release / Revoke", "Emergency Action")) {
             t.check("option available: " + there, has(staff, there), "");
+        }
+        for (String gone : List.of("Issue Warning", "Issue Kick", "Issue Mute", "Issue Ban", "Issue IP Ban", "Issue Jail", "Quick punishments")) {
+            t.check("no one-click punishment: " + gone, !has(staff, gone), "");
         }
         for (String gone : List.of("Pretrial Detention", "Direct Punishment", "Judicial Review", "In Custody")) {
             t.check("court option hidden: " + gone, !has(staff, gone), "");
         }
-        t.check("Create Case comes first (the main path), before the quick buttons", slot(staff, "Create Case") < slot(staff, "Issue Warning"), "");
+        t.check("Create Case is the first button on the screen", slot(staff, "Create Case") < slot(staff, "Punishment History") && slot(staff, "Create Case") < slot(staff, "Release / Revoke"), "");
         cmd(staff, "ap help");
         t.check("/ap help lists the case commands but not the judicial dashboard", staff.saw("/ap cases") && !staff.saw("/ap judge"), staff.snapshot().toString());
         cmd(staff, "ap judicial");

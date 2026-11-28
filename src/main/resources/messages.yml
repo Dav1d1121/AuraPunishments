@@ -18,7 +18,7 @@ success: "<prefix><green><message>"
 # ---------------------------------------------------------------------------
 screen:
   ban:
-    - "<red><bold>You are banned from Aurehaven"
+    - "<red><bold>You are banned from TotemMC Network"
     - ""
     - "<gray>Reason: <white><reason>"
     - "<gray>Expires: <white><expires>"
@@ -26,7 +26,7 @@ screen:
     - ""
     - "<gray>If you believe this is a mistake, appeal in our Discord."
   ipban:
-    - "<red><bold>Your connection is banned from Aurehaven"
+    - "<red><bold>Your connection is banned from TotemMC Network"
     - ""
     - "<gray>Reason: <white><reason>"
     - "<gray>Expires: <white><expires>"

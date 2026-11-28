@@ -1,35 +1,65 @@
 # ============================================================================
-#  AuraPunishments 1.0.0 - offenses.yml
-#  Offense categories, sentencing presets and evidence rules.  /ap reload applies changes.
+#  AuraPunishments 2.1.0 - offenses.yml            (the TotemMC Network rulebook, v1.0)
+#  What staff choose on the "Choose the offense" screen of a case, how serious it is, what it may lead to.
+#  /ap reload applies changes.
+#
+#  groups:   the coloured rows of the offense screen, in this order. Up to FOUR groups with up to EIGHT offenses each fit the screen;
+#            anything else is drawn as one plain grid. (A file without "groups:" - from an older version - works as before.)
+#              display / color (a name like aqua, or #rrggbb) / icon (a Bukkit Material) / description
 #
 #  Each offense:
 #    display            Name shown in the GUI.
 #    description        One-line help text (GUI lore).
 #    icon               Bukkit Material name for the GUI.
-#    severity           Default severity: MINOR | MODERATE | MAJOR | SEVERE.
-#    direct-eligible    true = may be handled through the Direct Punishment pathway
-#                       (still needs the staff member's direct permission, the minimum
-#                       severity from config.yml, evidence and a written justification).
+#    group              One of the groups above (an offense without one is shown at the bottom right).
+#    reference          The rulebook sections it comes from, shown to staff ("2.03 · 6.03").
+#    hidden             true = not offered any more, but cases that already use it still show its name (nothing is lost).
+#    severity           Default severity: MINOR | MODERATE | MAJOR | SEVERE   =  the rulebook's Class I | II | III | IV (Article VII, 7.03).
+#    direct-eligible    true = may be handled through the Direct Punishment pathway (only while the judicial system is on).
 #    permission         Optional extra node required to charge this offense.
 #    evidence:
 #      minimum-for-case    Evidence items required to open a case (0 = none).
 #      minimum-for-direct  Evidence items required for direct punishment.
-#    allowed-punishments  Sentence types this offense may result in:
-#                         WARN, MUTE, BAN, IPBAN, JAIL.
+#    allowed-punishments  What this offense may result in: WARN, KICK, MUTE, BAN, IPBAN, JAIL.
 #    max-duration       Longest timed sentence for this offense ("permanent" = no cap).
-#    recommendations    Suggested sentence by number of PRIOR guilty findings.
-#                       The greatest "priors" value that is <= the player's count applies.
-#                       The judge always keeps the final decision.
+#    recommendations    A SUGGESTION shown to staff, by number of earlier punishments for this offense: the greatest "priors" value that is
+#                       <= the player's count applies. Staff always choose the final punishment (rulebook 7.05: severity, intent, history,
+#                       harm, evidence, cooperation...). These are cautious starting points, not rules.
 #    presets            Quick duration buttons in the sentencing screens, per type.
 #
-#  Prior findings count only GUILTY verdicts (and, if enabled, direct punishments) that were
-#  not overturned. Acquittals, dismissals and unproven allegations never count.
+#  Classes (rulebook 7.03): I Minor = education, warnings, short communication limits. II Moderate = formal warnings, temporary restrictions.
+#  III Major = substantial restrictions, removal. IV Critical = immediate protective action and permanent removal, Management review.
 # ============================================================================
+groups:
+  conduct:
+    display: "Conduct & Communication"
+    color: aqua
+    icon: LIGHT_BLUE_STAINED_GLASS_PANE
+    description: "Chat, behaviour towards others, names and content."
+  fairplay:
+    display: "Fair Play & Economy"
+    color: gold
+    icon: ORANGE_STAINED_GLASS_PANE
+    description: "Cheating, exploits, automation, fraud and the economy."
+  gameplay:
+    display: "Property, Territory & PvP"
+    color: green
+    icon: LIME_STAINED_GLASS_PANE
+    description: "Griefing, theft, claims, towns and islands, combat."
+  safety:
+    display: "Accounts & Safety"
+    color: red
+    icon: RED_STAINED_GLASS_PANE
+    description: "Evasion, access, privacy, safety and attacks on the network."
+
 offenses:
+  # ---- Conduct & Communication
   chat_misconduct:
-    display: "Chat Misconduct"
-    description: "Spam, excessive caps, toxicity, inappropriate language."
+    display: "Chat Misconduct & Spam"
+    description: "Spam, flooding, excessive caps, command or message spam, pinging staff for nothing."
     icon: PAPER
+    group: conduct
+    reference: "2.03 · 6.03"
     severity: MINOR
     direct-eligible: false
     evidence: { minimum-for-case: 0, minimum-for-direct: 1 }
@@ -45,10 +75,33 @@ offenses:
       MUTE: [30m, 1h, 6h, 1d, 3d, 7d]
       JAIL: [30m, 1h, 3h]
 
+  inappropriate_language:
+    display: "Inappropriate Language & Content"
+    description: "Sexually explicit or graphic content, discriminatory language, excessive profanity."
+    icon: WRITTEN_BOOK
+    group: conduct
+    reference: "2.02 · 6.02"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, MUTE, BAN, JAIL]
+    max-duration: 14d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: MUTE, duration: 1d }
+      - { priors: 2, type: MUTE, duration: 7d }
+      - { priors: 3, type: BAN, duration: 3d }
+    presets:
+      MUTE: [1h, 1d, 3d, 7d, 14d]
+      BAN: [1d, 3d, 7d, 14d]
+      JAIL: [1h, 3h]
+
   harassment:
-    display: "Harassment"
-    description: "Targeted abuse, threats, doxxing attempts, hate speech."
+    display: "Harassment & Bullying"
+    description: "Targeted abuse, personal attacks, intimidation, coordinated harassment, driving players away."
     icon: SKELETON_SKULL
+    group: conduct
+    reference: "2.01 · 6.01 · 6.07"
     severity: MODERATE
     direct-eligible: false
     evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
@@ -65,10 +118,32 @@ offenses:
       BAN: [1d, 3d, 7d, 14d, 30d]
       JAIL: [1h, 3h, 6h]
 
+  hate_speech:
+    display: "Hate Speech & Discrimination"
+    description: "Discrimination, hate speech and sexual harassment against any person or group."
+    icon: RED_BANNER
+    group: conduct
+    reference: "2.01 · 6.01"
+    severity: MAJOR
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, MUTE, BAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: MUTE, duration: 7d }
+      - { priors: 1, type: BAN, duration: 14d }
+      - { priors: 2, type: BAN, duration: 60d }
+      - { priors: 3, type: BAN, duration: permanent }
+    presets:
+      MUTE: [1d, 7d, 14d, 30d]
+      BAN: [7d, 14d, 30d, 60d, 180d, permanent]
+
   advertising:
-    display: "Advertising"
-    description: "Advertising other servers or unapproved services."
+    display: "Advertising & Recruitment"
+    description: "Advertising or recruiting for other servers, Discords or services, in chat, messages, signs or books."
     icon: OAK_SIGN
+    group: conduct
+    reference: "2.04 · 6.05"
     severity: MINOR
     direct-eligible: false
     evidence: { minimum-for-case: 0, minimum-for-direct: 1 }
@@ -83,10 +158,224 @@ offenses:
       MUTE: [1h, 1d, 3d, 7d]
       BAN: [1d, 3d, 7d, 14d]
 
+  inappropriate_content:
+    display: "Inappropriate Names & Content"
+    description: "Offensive usernames, nicknames, skins, signs, books, map art, builds, town or island names, shop adverts."
+    icon: PAINTING
+    group: conduct
+    reference: "2.20"
+    severity: MINOR
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 1 }
+    allowed-punishments: [WARN, MUTE, BAN]
+    max-duration: 14d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: MUTE, duration: 1d }
+      - { priors: 2, type: BAN, duration: 3d }
+    presets:
+      MUTE: [1h, 1d, 3d]
+      BAN: [1d, 3d, 7d, 14d]
+
+  impersonation:
+    display: "Impersonation"
+    description: "Pretending to be staff, management, bots or other players to deceive."
+    icon: PLAYER_HEAD
+    group: conduct
+    reference: "2.17 · 6.10"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, MUTE, BAN]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 3d }
+      - { priors: 2, type: BAN, duration: 14d }
+    presets:
+      MUTE: [1d, 7d]
+      BAN: [1d, 3d, 7d, 14d, 30d]
+
+  staff_obstruction:
+    display: "Staff Obstruction & False Reports"
+    description: "Ignoring or obstructing staff, threatening staff, fabricated evidence, knowingly false reports."
+    icon: SHIELD
+    group: conduct
+    reference: "2.21 · 2.22 · 6.11 · 6.12"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, MUTE, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: MUTE, duration: 1d }
+      - { priors: 2, type: BAN, duration: 7d }
+    presets:
+      MUTE: [1d, 3d, 7d]
+      BAN: [1d, 3d, 7d, 14d, 30d]
+
+  # ---- Fair Play & Economy
+  cheating:
+    display: "Cheating / Hacked Client"
+    description: "Unfair advantage through hacked clients, killaura, x-ray, flight, reach, packet manipulation."
+    icon: DIAMOND_SWORD
+    group: fairplay
+    reference: "2.05 · 2.06"
+    severity: MAJOR
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: 14d }
+      - { priors: 1, type: BAN, duration: 60d }
+      - { priors: 2, type: BAN, duration: permanent }
+    presets:
+      BAN: [7d, 14d, 30d, 60d, 180d, permanent]
+      IPBAN: [30d, permanent]
+
+  automation:
+    display: "Macros, Bots & Automation"
+    description: "Autoclickers, scripts, AFK bots and external automation that generate unfair rewards."
+    icon: REPEATER
+    group: fairplay
+    reference: "2.07 · 5.10 · 5.11"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 3d }
+      - { priors: 2, type: BAN, duration: 14d }
+      - { priors: 3, type: BAN, duration: 30d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d, 30d]
+      JAIL: [1h, 3h, 6h]
+
+  exploiting:
+    display: "Exploit & Bug Abuse"
+    description: "Duplication, protection bypasses, economy and plugin exploits, public exploit instructions."
+    icon: COMMAND_BLOCK
+    group: fairplay
+    reference: "2.08 · 2.09 · 3.11 · 5.09 · 5.15"
+    severity: MAJOR
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, IPBAN, JAIL]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: 7d }
+      - { priors: 1, type: BAN, duration: 30d }
+      - { priors: 2, type: BAN, duration: permanent }
+    presets:
+      BAN: [3d, 7d, 14d, 30d, 90d, permanent]
+      JAIL: [3h, 6h, 1d, 3d]
+
+  scamming:
+    display: "Scamming & Fraud"
+    description: "Fake giveaways, fraudulent trades, item substitution, taking payment without delivering."
+    icon: EMERALD
+    group: fairplay
+    reference: "2.12 · 5.14 · 6.10"
+    severity: MAJOR
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: 7d }
+      - { priors: 1, type: BAN, duration: 30d }
+      - { priors: 2, type: BAN, duration: permanent }
+    presets:
+      BAN: [7d, 14d, 30d, 90d, permanent]
+      IPBAN: [30d, permanent]
+
+  economy_manipulation:
+    display: "Economy Manipulation"
+    description: "Manipulating the economy through exploits, artificial transactions or coordinated fraud."
+    icon: GOLD_INGOT
+    group: fairplay
+    reference: "2.13 · 5.12"
+    severity: MAJOR
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: 7d }
+      - { priors: 1, type: BAN, duration: 30d }
+      - { priors: 2, type: BAN, duration: permanent }
+    presets:
+      BAN: [7d, 14d, 30d, 90d, permanent]
+      IPBAN: [30d, permanent]
+
+  real_money_trading:
+    display: "Real-Money Trading"
+    description: "Selling or buying accounts, items, currency, ranks or services for real money outside the official store."
+    icon: GOLD_BLOCK
+    group: fairplay
+    reference: "2.14 · 5.14 · 6.16"
+    severity: MAJOR
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: 14d }
+      - { priors: 1, type: BAN, duration: permanent }
+    presets:
+      BAN: [14d, 30d, 90d, permanent]
+      IPBAN: [30d, permanent]
+
+  progression_manipulation:
+    display: "Leaderboard & Progression Manipulation"
+    description: "Faking island value or rankings, reset abuse, reward farming, rigged events and matches."
+    icon: NETHER_STAR
+    group: fairplay
+    reference: "3.15 · 5.07 · 5.12 · 5.13 · 5.15 · 5.17"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 3d }
+      - { priors: 2, type: BAN, duration: 14d }
+      - { priors: 3, type: BAN, duration: 30d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d, 30d]
+      JAIL: [1h, 3h, 6h]
+
+  server_disruption:
+    display: "Lag Machines & Server Disruption"
+    description: "Lag machines, excessive entities, malicious redstone clocks, deliberately hurting performance."
+    icon: HOPPER
+    group: fairplay
+    reference: "2.15 · 3.14 · 5.10"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 3d }
+      - { priors: 2, type: BAN, duration: 14d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d, 30d]
+      JAIL: [1h, 3h]
+
+  # ---- Property, Territory & PvP
   griefing:
     display: "Griefing"
-    description: "Destroying or defacing another player's builds or the world."
+    description: "Destroying, defacing, flooding or burning another player's, town's or island's property."
     icon: TNT
+    group: gameplay
+    reference: "3.03 · 4.04 · 5.04"
     severity: MODERATE
     direct-eligible: false
     evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
@@ -103,8 +392,10 @@ offenses:
 
   theft:
     display: "Theft"
-    description: "Stealing from chests, shops, plots or players."
+    description: "Taking from storage, bases, farms, shops, plots or islands without authorization."
     icon: CHEST
+    group: gameplay
+    reference: "3.04 · 4.04 · 5.05"
     severity: MODERATE
     direct-eligible: false
     evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
@@ -119,10 +410,277 @@ offenses:
       BAN: [1d, 3d, 7d, 14d, 30d]
       JAIL: [1h, 3h, 6h, 1d]
 
+  claim_abuse:
+    display: "Claim & Territory Abuse"
+    description: "Bypassing claims, malicious claim blocking, encircling settlements, boundary bypasses, claim exploits."
+    icon: GOLDEN_SHOVEL
+    group: gameplay
+    reference: "3.02 · 3.13 · 4.02 · 4.05 · 4.17 · 5.16"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: JAIL, duration: 3h }
+      - { priors: 2, type: BAN, duration: 3d }
+      - { priors: 3, type: BAN, duration: 14d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d, 30d]
+      JAIL: [1h, 3h, 6h, 1d]
+
+  trust_abuse:
+    display: "Trust & Membership Abuse"
+    description: "Joining a town, island or clan to steal or sabotage; abusing trust or shared permissions."
+    icon: IRON_DOOR
+    group: gameplay
+    reference: "3.05 · 3.12 · 4.08 · 4.10 · 5.03"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 3d }
+      - { priors: 2, type: BAN, duration: 14d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d, 30d]
+      JAIL: [1h, 3h, 6h]
+
+  leadership_abuse:
+    display: "Town / Island Leadership Abuse"
+    description: "Leaders defrauding members, false fees, malicious confiscation or eviction, using rank for misconduct."
+    icon: GOLDEN_HELMET
+    group: gameplay
+    reference: "4.06 · 4.07 · 4.09 · 4.15 · 5.02 · 5.06"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 3d }
+      - { priors: 2, type: BAN, duration: 14d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d, 30d]
+
+  combat_logging:
+    display: "Combat Logging"
+    description: "Disconnecting, switching servers or using teleports to escape a fight."
+    icon: LEAD
+    group: gameplay
+    reference: "3.08 · 4.12"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 1 }
+    allowed-punishments: [WARN, BAN, JAIL]
+    max-duration: 14d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: JAIL, duration: 1h }
+      - { priors: 2, type: BAN, duration: 1d }
+      - { priors: 3, type: BAN, duration: 7d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d]
+      JAIL: [30m, 1h, 3h]
+
+  pvp_protection:
+    display: "Peacekeeper & PvP Protection Violation"
+    description: "Killing protected players by tricks, trapping them, or harassing players who do not want PvP."
+    icon: TOTEM_OF_UNDYING
+    group: gameplay
+    reference: "3.07 · 4.11 · 6.07"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 1d }
+      - { priors: 2, type: BAN, duration: 7d }
+      - { priors: 3, type: BAN, duration: 30d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d, 30d]
+      JAIL: [1h, 3h, 6h]
+
+  pvp_abuse:
+    display: "Spawn Killing, Traps & Event Cheating"
+    description: "Repeated spawn killing, deceptive teleport traps, cheating or match fixing in arenas and events."
+    icon: BOW
+    group: gameplay
+    reference: "3.09 · 3.10 · 3.15 · 4.12"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: JAIL, duration: 3h }
+      - { priors: 2, type: BAN, duration: 3d }
+      - { priors: 3, type: BAN, duration: 14d }
+    presets:
+      BAN: [1d, 3d, 7d, 14d, 30d]
+      JAIL: [1h, 3h, 6h]
+
+  # ---- Accounts & Safety
+  punishment_evasion:
+    display: "Punishment Evasion"
+    description: "Evading a ban or mute with alternate accounts, account sharing, proxies or other players."
+    icon: BARRIER
+    group: safety
+    reference: "1.07 · 2.10 · 2.11 · 6.12"
+    severity: MAJOR
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: 30d }
+      - { priors: 1, type: BAN, duration: permanent }
+    presets:
+      BAN: [14d, 30d, 90d, permanent]
+      IPBAN: [30d, permanent]
+
+  alt_abuse:
+    display: "Alternate Account Abuse"
+    description: "Alternate accounts used for extra rewards, votes, limits, progression or to hide activity."
+    icon: ENDER_EYE
+    group: safety
+    reference: "2.10 · 5.08"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, IPBAN]
+    max-duration: 90d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 7d }
+      - { priors: 2, type: BAN, duration: 30d }
+      - { priors: 3, type: BAN, duration: 90d }
+    presets:
+      BAN: [7d, 14d, 30d, 90d]
+      IPBAN: [30d, 90d]
+
+  unauthorized_access:
+    display: "Unauthorized Access"
+    description: "Entering restricted systems, staff areas, private inventories or protected locations."
+    icon: TRIPWIRE_HOOK
+    group: safety
+    reference: "2.16 · 5.16"
+    severity: MAJOR
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: 14d }
+      - { priors: 1, type: BAN, duration: 60d }
+      - { priors: 2, type: BAN, duration: permanent }
+    presets:
+      BAN: [14d, 30d, 60d, 180d, permanent]
+      IPBAN: [30d, permanent]
+
+  privacy_violation:
+    display: "Doxxing, Phishing & Privacy Violations"
+    description: "Sharing private information, phishing, malicious files or IP-grabbing links, credential theft."
+    icon: FISHING_ROD
+    group: safety
+    reference: "2.18 · 6.06 · 6.10"
+    severity: SEVERE
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [MUTE, BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: permanent }
+    presets:
+      BAN: [30d, 180d, permanent]
+      IPBAN: [30d, permanent]
+
+  child_safety:
+    display: "Child Safety & Grooming"
+    description: "Grooming, predatory behavior, sexual exploitation or solicitation of minors. Remove at once; Management refers it onward."
+    icon: RED_CANDLE
+    group: safety
+    reference: "2.19 · 6.18"
+    severity: SEVERE
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: permanent }
+    presets:
+      BAN: [permanent]
+      IPBAN: [permanent]
+
+  threats:
+    display: "Credible Threats & Self-Harm Encouragement"
+    description: "Credible threats, targeted intimidation, encouraging self-harm."
+    icon: WITHER_SKELETON_SKULL
+    group: safety
+    reference: "2.01 · 6.01 · 6.18"
+    severity: SEVERE
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [MUTE, BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: 30d }
+      - { priors: 1, type: BAN, duration: permanent }
+    presets:
+      MUTE: [7d, 30d]
+      BAN: [30d, 180d, permanent]
+      IPBAN: [30d, permanent]
+
+  server_attack:
+    display: "Server Attacks & Raids"
+    description: "Deliberate crashes, attacks on network infrastructure, coordinated raids and malicious bots."
+    icon: CREEPER_HEAD
+    group: safety
+    reference: "2.15 · 6.14"
+    severity: SEVERE
+    direct-eligible: true
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [BAN, IPBAN]
+    max-duration: permanent
+    recommendations:
+      - { priors: 0, type: BAN, duration: permanent }
+    presets:
+      BAN: [30d, 180d, permanent]
+      IPBAN: [30d, permanent]
+
+  circumvention:
+    display: "Rule Circumvention & Assisting Violations"
+    description: "Exploiting loopholes, bypassing moderation filters, knowingly helping or encouraging violations."
+    icon: LEVER
+    group: safety
+    reference: "2.23 · 2.24 · 6.15"
+    severity: MODERATE
+    direct-eligible: false
+    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
+    allowed-punishments: [WARN, MUTE, BAN, JAIL]
+    max-duration: 30d
+    recommendations:
+      - { priors: 0, type: WARN }
+      - { priors: 1, type: BAN, duration: 3d }
+      - { priors: 2, type: BAN, duration: 14d }
+    presets:
+      MUTE: [1d, 7d]
+      BAN: [1d, 3d, 7d, 14d, 30d]
+      JAIL: [1h, 3h]
+
+  # ---- not on the screen any more (kept so cases that used them still show their name)
   towny_violation:
-    display: "Towny Rule Violation"
+    display: "Towny Rule Violation (old)"
     description: "Violating town, nation or plot rules enforced by staff."
     icon: BELL
+    hidden: true
     severity: MINOR
     direct-eligible: false
     evidence: { minimum-for-case: 0, minimum-for-direct: 1 }
@@ -137,61 +695,11 @@ offenses:
       BAN: [1d, 3d, 7d, 14d]
       JAIL: [30m, 1h, 3h]
 
-  cheating:
-    display: "Cheating / Hacked Client"
-    description: "Unfair advantage through modified clients (killaura, fly, xray...)."
-    icon: DIAMOND_SWORD
-    severity: MAJOR
-    direct-eligible: true
-    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
-    allowed-punishments: [WARN, BAN, IPBAN]
-    max-duration: permanent
-    recommendations:
-      - { priors: 0, type: BAN, duration: 14d }
-      - { priors: 1, type: BAN, duration: 60d }
-      - { priors: 2, type: BAN, duration: permanent }
-    presets:
-      BAN: [7d, 14d, 30d, 60d, 180d, permanent]
-      IPBAN: [30d, permanent]
-
-  exploiting:
-    display: "Exploiting"
-    description: "Abusing bugs, dupes or unintended mechanics."
-    icon: COMMAND_BLOCK
-    severity: MAJOR
-    direct-eligible: true
-    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
-    allowed-punishments: [WARN, BAN, IPBAN, JAIL]
-    max-duration: permanent
-    recommendations:
-      - { priors: 0, type: BAN, duration: 7d }
-      - { priors: 1, type: BAN, duration: 30d }
-      - { priors: 2, type: BAN, duration: permanent }
-    presets:
-      BAN: [3d, 7d, 14d, 30d, 90d, permanent]
-      JAIL: [3h, 6h, 1d, 3d]
-
-  staff_obstruction:
-    display: "Staff Obstruction"
-    description: "Ignoring, deceiving or obstructing staff during an investigation."
-    icon: SHIELD
-    severity: MODERATE
-    direct-eligible: false
-    evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
-    allowed-punishments: [WARN, MUTE, BAN, JAIL]
-    max-duration: 30d
-    recommendations:
-      - { priors: 0, type: WARN }
-      - { priors: 1, type: MUTE, duration: 1d }
-      - { priors: 2, type: BAN, duration: 7d }
-    presets:
-      MUTE: [1d, 3d, 7d]
-      BAN: [1d, 3d, 7d, 14d, 30d]
-
   severe_malicious:
-    display: "Severe Malicious Activity"
+    display: "Severe Malicious Activity (old)"
     description: "Server attacks, mass griefing, malicious exploitation, serious threats."
     icon: WITHER_SKELETON_SKULL
+    hidden: true
     severity: SEVERE
     direct-eligible: true
     evidence: { minimum-for-case: 1, minimum-for-direct: 2 }
@@ -204,10 +712,12 @@ offenses:
       IPBAN: [30d, permanent]
       JAIL: [1d, 7d]
 
+  # ---- the fallback (shown at the bottom right of the screen)
   other:
     display: "Other / Custom"
-    description: "Anything that does not fit a listed category. Describe it fully."
+    description: "Anything that does not fit a listed category: name the underlying concern and describe it fully."
     icon: BOOK
+    reference: "8.01"
     severity: MINOR
     direct-eligible: false
     evidence: { minimum-for-case: 0, minimum-for-direct: 1 }

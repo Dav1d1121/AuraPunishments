@@ -76,7 +76,7 @@ class GuiFlowTest {
         assertTrue(fx.messages(mod).stream().anyMatch(m -> m.toLowerCase().contains("first")));
         click(mod, 11);                                   // choose offense
         assertInstanceOf(OffenseSelectMenu.class, fx.menuOf(mod));
-        click(mod, 11);                                   // harassment (second in the list)
+        click(mod, 12);                                   // harassment (third in the first row)
         assertInstanceOf(CaseCreateMenu.class, fx.menuOf(mod));
         click(mod, 13);                                   // description
         answer(mod, "Repeatedly harassed other players in the global chat.");
@@ -166,8 +166,10 @@ class GuiFlowTest {
         assertInstanceOf(OffenseSelectMenu.class, fx.menuOf(admin));
         var inv = fx.top(admin);
         int offered = 0;
-        for (int s : Views.LIST_SLOTS) if (inv.getItem(s) != null) offered++;
-        assertEquals(3, offered, "cheating, exploiting and severe malicious activity only");
+        for (int s = 9; s < 45; s++) if (s % 9 != 0 && inv.getItem(s) != null) offered++; // the first slot of each row is the group's label
+        long direct = fx.plugin.core().offenses.all().stream().filter(o -> o.directEligible() && !o.hidden()).count();
+        assertEquals(direct, offered, "the major (Class III/IV) offenses only, none of the minor and moderate ones");
+        assertEquals(12L, direct, "hate speech, cheating, exploiting, scamming, economy manipulation, real-money trading, punishment evasion, unauthorized access, privacy, child safety, threats, attacks");
         assertEquals(0, fx.plugin.core().db.<Long>txSync(cn -> Repo.Cases.countAll(cn)).intValue());
         assertTrue(fx.plugin.punishments().banFor(steve.getUniqueId(), null).isEmpty());
     }

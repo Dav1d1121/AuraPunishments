@@ -20,9 +20,20 @@ import java.util.Optional;
 /** Validated, immutable view of offenses.yml. */
 public final class OffenseCatalog {
     private final Map<String, Offense> offenses;
+    private final List<Offense.Group> groups;
 
-    private OffenseCatalog(Map<String, Offense> offenses) {
+    private OffenseCatalog(Map<String, Offense> offenses, List<Offense.Group> groups) {
         this.offenses = Collections.unmodifiableMap(offenses);
+        this.groups = List.copyOf(groups);
+    }
+
+    /** The groups of the offense screen, in the order the file defines them (empty for an older file: the screen then shows one plain grid). */
+    public List<Offense.Group> groups() {
+        return groups;
+    }
+
+    public Optional<Offense.Group> group(String key) {
+        return key == null || key.isBlank() ? Optional.empty() : groups.stream().filter(g -> g.key().equals(key)).findFirst();
     }
 
     public Optional<Offense> get(String key) {
@@ -36,6 +47,24 @@ public final class OffenseCatalog {
     public static OffenseCatalog parse(YamlConfiguration yaml) throws ConfigException {
         List<String> problems = new ArrayList<>();
         Map<String, Offense> out = new LinkedHashMap<>();
+        List<Offense.Group> groups = new ArrayList<>();
+        ConfigurationSection gs = yaml.getConfigurationSection("groups");
+        if (gs != null) {
+            for (String gk : gs.getKeys(false)) {
+                ConfigurationSection g = gs.getConfigurationSection(gk);
+                String gat = "groups." + gk;
+                if (g == null || !gk.matches("[a-z0-9_]{1,40}")) {
+                    problems.add(gat + ": must be a section with a lower-case key");
+                    continue;
+                }
+                String color = g.getString("color", "white").trim();
+                if (!color.matches("[a-z_]{3,20}|#[0-9a-fA-F]{6}")) {
+                    problems.add(gat + ".color: use a colour name (aqua, gold, ...) or a hex value like #55ffff");
+                    color = "white";
+                }
+                groups.add(new Offense.Group(gk, g.getString("display", gk), color, g.getString("icon", "WHITE_STAINED_GLASS_PANE"), g.getString("description", "")));
+            }
+        }
         ConfigurationSection root = yaml.getConfigurationSection("offenses");
         if (root == null) {
             throw new ConfigException(List.of("offenses.yml: missing top-level 'offenses' section"));
@@ -113,14 +142,18 @@ public final class OffenseCatalog {
             int minCase = ev == null ? 0 : ev.getInt("minimum-for-case", 0);
             int minDirect = ev == null ? 1 : ev.getInt("minimum-for-direct", 1);
             if (minCase < 0 || minDirect < 0) problems.add(at + ".evidence: minimums cannot be negative");
+            String declared = s.getString("group", "").trim();
+            final String group = !declared.isEmpty() && groups.stream().anyMatch(g -> g.key().equals(declared)) ? declared : "";
+            if (!declared.isEmpty() && group.isEmpty()) problems.add(at + ".group: '" + declared + "' is not defined under 'groups'");
             out.put(key, new Offense(key, s.getString("display", key), s.getString("description", ""),
                     s.getString("icon", "PAPER"), sev, s.getBoolean("direct-eligible", false),
-                    s.getString("permission", ""), minCase, minDirect, allowed, max, List.copyOf(recs), presets));
+                    s.getString("permission", ""), minCase, minDirect, allowed, max, List.copyOf(recs), presets,
+                    group, s.getString("reference", "").trim(), s.getBoolean("hidden", false)));
         }
         if (out.isEmpty() && problems.isEmpty()) problems.add("offenses.yml: no offenses defined");
         if (!out.containsKey("other") && problems.isEmpty()) problems.add("offenses.yml: an 'other' offense is required as the fallback category");
         if (!problems.isEmpty()) throw new ConfigException(problems);
-        return new OffenseCatalog(out);
+        return new OffenseCatalog(out, groups);
     }
 
     private static long parseDuration(String text, String at, List<String> problems) {

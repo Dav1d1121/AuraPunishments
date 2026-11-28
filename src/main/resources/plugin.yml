@@ -2,8 +2,8 @@ name: AuraPunishments
 version: '${version}'
 main: dev.aura.punishments.AuraPunishmentsPlugin
 api-version: '1.21.11'
-description: GUI-based moderation, judicial case management and punishment system for Aurehaven.
-authors: [Aurehaven]
+description: GUI-based moderation, judicial case management and punishment system for the TotemMC Network.
+authors: [TotemMC Network]
 load: POSTWORLD
 # JailReloaded must be enabled first when present. Everything else is optional.
 softdepend: [JailReloaded, LuckPerms, AuraCommandFilter, Towny, CoreProtect, TAB, GrimAC, PlaceholderAPI]

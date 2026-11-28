@@ -11,7 +11,7 @@ LAB=${LAB:-/tmp/claude-0/lab}
 PAPER263=${PAPER263:-/tmp/claude-0/run}
 PAPER121=${PAPER121:-/tmp/claude-0/run121}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-JAR=${JAR:-$REPO/build/libs/AuraPunishments-2.0.0.jar}
+JAR=${JAR:-$REPO/build/libs/AuraPunishments-2.1.0.jar}
 DRV263=$REPO/live-test/build/libs/APLiveTest.jar
 DRV121=$REPO/live-test-121/build/libs/APLiveTest121.jar
 JAILRELOADED=$PAPER263/plugins/JailReloaded-1.2.2.jar
@@ -118,7 +118,7 @@ s=open(p).read()
 s=re.sub(r"(  velocity:\n    enabled: )false(\n    online-mode: )true(\n    secret: )''", r"\g<1>true\g<2>false\g<3>'"+secret+"'", s)
 open(p,'w').write(s)
 PY
-  cp "$JAR" "$d/plugins/AuraPunishments-2.0.0.jar"
+  cp "$JAR" "$d/plugins/AuraPunishments-2.1.0.jar"
   cp "$drv" "$d/plugins/"
   echo net > "$d/plugins/APLiveTest/phase.txt"
   mkdir -p "$d/plugins/AuraPunishments"

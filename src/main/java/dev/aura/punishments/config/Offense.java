@@ -11,7 +11,14 @@ import java.util.Set;
 public record Offense(String key, String display, String description, String icon, Severity severity,
                       boolean directEligible, String permission, int minEvidenceCase, int minEvidenceDirect,
                       Set<PunishType> allowed, long maxDuration, List<Recommendation> recommendations,
-                      Map<PunishType, List<Long>> presets) {
+                      Map<PunishType, List<Long>> presets, String group, String reference, boolean hidden) {
+
+    /**
+     * A row of the offense screen: the offenses of one group are drawn together, behind a coloured label.
+     *
+     * @param color a MiniMessage colour: a name ({@code aqua}) or a hex value ({@code #55ffff})
+     */
+    public record Group(String key, String display, String color, String icon, String description) {}
 
     /** @param duration 0 for instant types, {@link Durations#PERMANENT} for permanent. */
     public record Recommendation(int priors, PunishType type, long duration) {

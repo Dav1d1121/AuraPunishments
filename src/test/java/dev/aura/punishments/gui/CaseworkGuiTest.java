@@ -82,33 +82,42 @@ class CaseworkGuiTest {
     }
 
     @Test
-    void theTargetScreenMakesCreateCaseTheMainPathAndKeepsTheQuickButtons() throws Exception {
+    void theTargetScreenIsTheCaseWorkflowWithNoPunishmentButtonsExceptEmergency() throws Exception {
         Menus.openTarget(fx.gui, owner, target);
         assertTrue(fx.awaitMenu(owner, TargetMenu.class));
-        assertEquals(Material.WRITABLE_BOOK, at(10), "Create Case");
-        assertEquals(Material.BOOK, at(11), "View Cases");
-        assertEquals(Material.SPYGLASS, at(12), "Submit Evidence to an open case");
-        assertNotEquals(Material.IRON_BARS, at(13), "no pretrial detention");
+        assertEquals(Material.WRITABLE_BOOK, at(11), "Create Case");
+        assertEquals(Material.BOOK, at(13), "View Cases");
+        assertEquals(Material.SPYGLASS, at(15), "Submit Evidence to an open case");
+        assertEquals(Material.CHEST, at(20), "Punishment History");
+        assertEquals(Material.YELLOW_BANNER, at(21), "Warnings (the history list)");
+        assertEquals(Material.OAK_SIGN, at(22), "Staff Notes");
+        assertEquals(Material.CLOCK, at(23), "Jail Status");
+        assertEquals(Material.LECTERN, at(24), "Appeals");
+        assertEquals(Material.ENDER_EYE, at(30), "Release / Revoke Punishment");
+        assertEquals(Material.REDSTONE_TORCH, at(32), "the emergency action stays");
+        assertNotEquals(Material.IRON_BARS, at(29), "no pretrial detention");
         assertNotEquals(Material.NETHERITE_SWORD, at(24), "no direct punishment");
-        assertEquals(Views.punishIcon(PunishType.JAIL), at(24), "jail stays an ordinary punishment");
         assertNotEquals(Material.ANVIL, at(28), "no judicial review");
-        assertEquals(Material.LECTERN, at(28), "appeals");
-        assertEquals(Material.PAPER, at(18), "a hint that the quick buttons need no case");
-        for (PunishType t : new PunishType[]{PunishType.WARN, PunishType.KICK, PunishType.MUTE, PunishType.BAN, PunishType.IPBAN}) {
-            assertEquals(Views.punishIcon(t), at(19 + List.of(PunishType.WARN, PunishType.KICK, PunishType.MUTE, PunishType.BAN, PunishType.IPBAN).indexOf(t)), "quick " + t);
+        // nothing on the screen deals a punishment any more
+        var inv = fx.top(owner);
+        for (int slot = 0; slot < inv.getSize(); slot++) {
+            var it = inv.getItem(slot);
+            if (it == null || !it.hasItemMeta() || it.getItemMeta().displayName() == null) continue;
+            String name = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(it.getItemMeta().displayName());
+            assertFalse(name.startsWith("Issue "), "slot " + slot + " is still a quick punishment: " + name);
+            assertFalse(name.contains("Quick punishments"), "the quick-punishment hint is gone too");
         }
-        assertEquals(Material.REDSTONE_TORCH, at(25), "emergency actions stay");
     }
 
     @Test
     void aCaseIsOpenedThroughTheWizardAndThenPunishedFromWithoutLeavingTheCase() throws Exception {
         Menus.openTarget(fx.gui, owner, target);
         assertTrue(fx.awaitMenu(owner, TargetMenu.class));
-        click(10);                                         // Create Case
+        click(11);                                         // Create Case
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
         click(11);                                         // offense
         assertTrue(fx.awaitMenu(owner, OffenseSelectMenu.class));
-        click(11);                                         // harassment
+        click(12);                                         // harassment
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
         click(13);                                         // description
         answerDialog("Repeatedly harassed other players in the global chat.");
@@ -149,7 +158,7 @@ class CaseworkGuiTest {
     private void fillTheCaseDraft() throws Exception {
         click(11);                                         // offense
         assertTrue(fx.awaitMenu(owner, OffenseSelectMenu.class));
-        click(11);                                         // harassment
+        click(12);                                         // harassment
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
         click(13);                                         // description
         answerDialog("Repeatedly harassed other players in the global chat.");
@@ -165,7 +174,7 @@ class CaseworkGuiTest {
     void thePunishmentIsChosenInsideTheCreateCaseMenuWithTheUsualScreensAndIssuedOnSubmit() throws Exception {
         Menus.openTarget(fx.gui, owner, target);
         assertTrue(fx.awaitMenu(owner, TargetMenu.class));
-        click(10);                                         // Create Case
+        click(11);                                         // Create Case
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
         assertEquals(Material.GOLDEN_SWORD, at(22), "the Punishment button sits under the steps");
         click(22);                                         // no offense yet: nothing opens
@@ -210,11 +219,11 @@ class CaseworkGuiTest {
     private void openDraftWithOffense() throws Exception {
         Menus.openTarget(fx.gui, owner, target);
         assertTrue(fx.awaitMenu(owner, TargetMenu.class));
-        click(10);                                         // Create Case
+        click(11);                                         // Create Case
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
         click(11);                                         // offense
         assertTrue(fx.awaitMenu(owner, OffenseSelectMenu.class));
-        click(11);                                         // harassment
+        click(12);                                         // harassment
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
     }
 
@@ -236,6 +245,65 @@ class CaseworkGuiTest {
         assertTrue(fx.awaitMenu(owner, QuickPunishMenu.class));
         click(40);                                         // use this punishment
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+    }
+
+    @Test
+    void theOffenseScreenIsOneLabelledRowPerGroupWithClassAndRulebookOnEveryButton() throws Exception {
+        Menus.openTarget(fx.gui, owner, target);
+        assertTrue(fx.awaitMenu(owner, TargetMenu.class));
+        click(11);                                         // Create Case
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+        click(11);                                         // offense
+        assertTrue(fx.awaitMenu(owner, OffenseSelectMenu.class));
+        var inv = fx.top(owner);
+        String[] labels = {"Conduct & Communication", "Fair Play & Economy", "Property, Territory & PvP", "Accounts & Safety"};
+        for (int row = 0; row < 4; row++) {
+            int start = 9 + row * 9;
+            assertTrue(inv.getItem(start).getType().name().endsWith("_STAINED_GLASS_PANE"), "row " + row + " starts with its coloured label");
+            assertEquals(labels[row], plain(inv.getItem(start)));
+            for (int i = 1; i <= 8; i++) assertNotNull(inv.getItem(start + i), labels[row] + " offense " + i);
+        }
+        assertEquals("Harassment & Bullying", plain(inv.getItem(12)));
+        assertEquals("Other / Custom", plain(inv.getItem(53)), "the fallback sits at the bottom right");
+        assertEquals(Material.ARROW, at(45), "back");
+        // a button tells staff the class, the rulebook sections, what it may lead to and the evidence it needs - and nothing about a court
+        String lore = lore(inv.getItem(12));
+        assertTrue(lore.contains("Class II - Moderate"), lore);
+        assertTrue(lore.contains("Rulebook: 2.01 \u00b7 6.01 \u00b7 6.07"), lore);
+        assertTrue(lore.contains("May lead to: Warning, Mute, Ban, Jail"), lore);
+        assertTrue(lore.contains("Evidence needed: 1"), lore);
+        assertFalse(lore.contains("Judicial process") || lore.contains("direct punishment"), "the court is off: no court wording");
+        // retired offenses are not offered
+        for (int s = 9; s < 54; s++) {
+            var it = inv.getItem(s);
+            if (it != null) assertFalse(plain(it).contains("(old)"), plain(it));
+        }
+    }
+
+    private static String plain(org.bukkit.inventory.ItemStack it) {
+        return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(it.getItemMeta().displayName());
+    }
+
+    private static String lore(org.bukkit.inventory.ItemStack it) {
+        var l = it.getItemMeta().lore();
+        return l == null ? "" : l.stream().map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(c)).collect(java.util.stream.Collectors.joining("\n"));
+    }
+
+    @Test
+    void anOlderOffensesFileIsStillDrawnAsAPlainGrid() throws Exception {
+        fx.plugin.core().offenses = dev.aura.punishments.config.OffenseCatalog.parse(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                new java.io.InputStreamReader(CaseworkGuiTest.class.getResourceAsStream("/upgrade/offenses-1.2.1.yml"), java.nio.charset.StandardCharsets.UTF_8)));
+        Menus.openTarget(fx.gui, owner, target);
+        assertTrue(fx.awaitMenu(owner, TargetMenu.class));
+        click(11);
+        assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
+        click(11);
+        assertTrue(fx.awaitMenu(owner, OffenseSelectMenu.class));
+        var inv = fx.top(owner);
+        int n = 0;
+        for (int s : Views.LIST_SLOTS) if (inv.getItem(s) != null) n++;
+        assertEquals(11, n, "every offense of the old file, in the old grid");
+        assertEquals("Chat Misconduct", plain(inv.getItem(Views.LIST_SLOTS[0])));
     }
 
     @Test
@@ -297,7 +365,7 @@ class CaseworkGuiTest {
     void theChosenPunishmentCanBeRemovedAgainAndTheCaseIsThenOpenedAlone() throws Exception {
         Menus.openTarget(fx.gui, owner, target);
         assertTrue(fx.awaitMenu(owner, TargetMenu.class));
-        click(10);
+        click(11);
         assertTrue(fx.awaitMenu(owner, CaseCreateMenu.class));
         fillTheCaseDraft();
         click(22);

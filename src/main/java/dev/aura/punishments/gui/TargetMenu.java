@@ -83,6 +83,12 @@ final class TargetMenu extends Menu {
         }
         set(4, Items.head(target.uuid(), target.name(), Items.t("<white><b><v>", "v", target.name()), head));
 
+        // ---- the case workflow (2.1.0): every punishment goes through a case, so this screen has no punishment buttons
+        if (gui.core().mode.casework()) {
+            renderCasework(now);
+            return;
+        }
+
         // ---- case & custody row (the judicial system: on = everything, wind-down = only what is still open, off = none of it)
         var mode = gui.core().mode;
         boolean judicialOn = mode.enabled();
@@ -203,6 +209,84 @@ final class TargetMenu extends Menu {
             }
             if (ov.active().isEmpty()) set(40, Items.item(Material.LIME_STAINED_GLASS_PANE, "<green>No punishments in force"));
         }
+        set(45, Items.item(Material.BARRIER, "<red>Close"), (p, t) -> p.closeInventory());
+        set(53, Items.item(Material.SUNFLOWER, "<yellow>Refresh"), (p, t) -> reload());
+    }
+
+    /**
+     * The player screen of the case workflow. Punishments are dealt from a case (Create Case -> offense, description, evidence, punishment), so
+     * there are no one-click punishment buttons here: only the case buttons, the player's record, lifting a punishment and the emergency action.
+     * <pre>
+     *                       [ player ]
+     *        Create Case     View Cases     Submit Evidence
+     *      History  Warnings  Staff Notes  Jail Status  Appeals
+     *        Release / Revoke               Emergency Action
+     *                     [ open cases ]
+     * </pre>
+     */
+    private void renderCasework(long now) {
+        var mode = gui.core().mode;
+        boolean judicialShown = mode.judicialVisible(); // court work left over from when the court was on
+        boolean canCreate = can(Perms.CASE_CREATE) || can(Perms.REPORT);
+        boolean viewCases = can(Perms.CASE_VIEW_ALL) || can(Perms.CASE_VIEW_OWN);
+
+        // row 2: the case
+        action(11, canCreate, Material.WRITABLE_BOOK, "<green><b>Create Case",
+                List.of("<gray>Open a case: offense, what happened, evidence,", "<gray>and the punishment - all in one place.", "<dark_gray>This is how every punishment is dealt."),
+                (p, t) -> CaseCreateMenu.open(gui, p, this, target));
+        action(13, viewCases, Material.BOOK, "<aqua><b>View Cases",
+                List.of("<gray>Active cases: <white>" + ov.openCases().size() + (ov.openCases().size() >= 5 ? "+" : ""), "<gray>Click to browse all cases"),
+                (p, t) -> CaseListMenu.open(gui, p, this, "Cases: " + target.name(), n -> gui.cases.historyForCases(gui.actor(p), target.uuid(), n, 28), null));
+        action(15, can(Perms.EVIDENCE_ADD), Material.SPYGLASS, "<yellow><b>Submit Evidence",
+                List.of("<gray>Attach evidence to one of", "<gray>this player's open cases"),
+                (p, t) -> pickCaseFor("Add evidence to which case?", c -> EvidenceMenu.promptAdd(gui, p, this, c.id())));
+
+        // row 3: the record
+        Punishment servingJail = ov.active().stream().filter(x -> x.type() == PunishType.JAIL && x.custodyId() == null && x.jailState() != null).findFirst().orElse(null);
+        action(20, can(Perms.HISTORY_VIEW), Material.CHEST, "<aqua><b>Punishment History",
+                List.of("<gray>Cases and every punishment,", "<gray>including reversals"), (p, t) -> HistoryMenu.open(gui, p, this, target));
+        action(21, can(Perms.HISTORY_VIEW), Material.YELLOW_BANNER, "<gold><b>Warnings",
+                List.of("<gray>Warning history, repeat indicator and", "<gray>whether later action was taken"), (p, t) -> WarningHistoryMenu.open(gui, p, this, target));
+        action(22, can(Perms.NOTE_VIEW), Material.OAK_SIGN, "<yellow><b>Staff Notes",
+                List.of("<gray>Notes about this player: <white>" + ov.noteCount()), (p, t) -> NotesMenu.open(gui, p, this, null, target));
+        action(23, can(Perms.CUSTODY_VIEW) || can(Perms.JUDICIAL_VIEW) || can(Perms.HISTORY_VIEW) || ov.custody() != null && viewCases, Material.CLOCK, "<gold><b>Jail Status",
+                jailStatusLore(now, servingJail), (p, t) -> {
+                    if (ov.custody() != null) CaseMenu.open(gui, p, this, ov.custody().caseId());
+                    else if (servingJail != null && gui.records != null && can(Perms.HISTORY_VIEW)) PunishmentMenu.open(gui, p, this, servingJail.id());
+                });
+        if (gui.appeals != null) {
+            boolean seeAppeals = can(Perms.APPEAL_DECIDE) || can(Perms.APPEAL_FILE) || can(Perms.APPEAL_TICKET);
+            action(24, seeAppeals, Material.LECTERN, "<light_purple><b>Appeals",
+                    List.of("<gray>Open appeals against punishments", "<gray>(handled through Discord Ticket Tool)"), (p, t) -> AppealListMenu.open(gui, p, this));
+        }
+
+        // row 4: lifting a punishment, and the one action that does not need a case
+        if (judicialShown) {
+            action(28, can(Perms.JUDICIAL_VIEW), Material.ANVIL, "<light_purple><b>Judicial Review",
+                    List.of("<gray>Court work still open for this player", "<gray>(from before the court was switched off)"), (p, t) -> CaseListMenu.open(gui, p, this,
+                            "Judicial: " + target.name(), n -> gui.cases.historyForCases(gui.actor(p), target.uuid(), n, 28), null));
+            if (ov.custody() != null) {
+                action(29, can(Perms.CUSTODY_VIEW) || viewCases, Material.IRON_BARS, "<gold><b>In Custody",
+                        List.of("<gray>Held for case AP-" + String.format("%04d", ov.custody().caseId()), "<gray>Click to open the case"),
+                        (p, t) -> CaseMenu.open(gui, p, this, ov.custody().caseId()));
+            }
+        }
+        boolean canRevoke = can(Perms.REVOKE) || can(Perms.REVOKE_ANY);
+        action(30, canRevoke, Material.ENDER_EYE, "<green><b>Release / Revoke Punishment",
+                List.of("<gray>Active punishments: <white>" + ov.active().size(), "<gray>Lift a punishment with a recorded reason"),
+                (p, t) -> PunishmentListMenu.open(gui, p, this, target));
+        action(32, gui.settings().emergency.enabled() && can(Perms.EMERGENCY_USE), Material.REDSTONE_TORCH, "<red><b>Emergency Action",
+                List.of("<gray>Short protective mute/ban for an", "<gray>urgent threat. Auto-expires and", "<gray>must be reviewed by senior staff.", "<dark_gray>The only action that skips a case."),
+                (p, t) -> EmergencyMenu.open(gui, p, this, target));
+
+        // row 5: this player's open cases
+        int slot = 38;
+        for (Case c : ov.openCases()) {
+            if (slot > 42) break;
+            ItemStack it = Views.caseItem(c);
+            set(slot++, it, (p, t) -> CaseMenu.open(gui, p, this, c.id()));
+        }
+        if (ov.openCases().isEmpty()) set(40, Items.item(Material.LIME_STAINED_GLASS_PANE, "<green>No open cases"));
         set(45, Items.item(Material.BARRIER, "<red>Close"), (p, t) -> p.closeInventory());
         set(53, Items.item(Material.SUNFLOWER, "<yellow>Refresh"), (p, t) -> reload());
     }
