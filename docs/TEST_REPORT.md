@@ -1,3 +1,31 @@
+# AuraPunishments 2.0.0 - Test report
+
+2.0.0 changes one thing in the case workflow: **the incident description is written once** and is the reason of the punishment issued from the case. Everything else is the 1.4.0 release unchanged (its report follows below, including the 112-check live network lab, which was not repeated because no network code changed: the main-source diff between 1.4.0 and 2.0.0 is exactly three files: the Create Case screen, the punishment screen and one text helper, plus the version number).
+
+## 2.0.0 summary
+
+| Category | Result |
+|---|---|
+| **A. Automated tests, standalone SQLite**, on **both** API versions (`gradle test`: Paper API 26.3 + MockBukkit v26.3; `gradle test121`: Paper API 1.21.11 + MockBukkit v1.21) | **465 tests, 0 failures on each** (457 from 1.4.0, still asserting what they asserted, except the case-flow GUI test that no longer types a reason, plus 8 new: 5 for the text helper, 3 GUI) |
+| **B. The same 465 tests against a real MariaDB 10.11** (`gradle testMariadb`) | **465 run, 0 failures, 1 skipped** (SQLite-only by definition) |
+| **C. Live, real Paper 26.3** (real JailReloaded 1.2.2, LuckPerms, Towny, TownyChat, EssentialsX + Chat, CoreProtect, AuraCommandFilter; real TCP protocol clients) | **536/536 checks pass** in 10 phases: 13 (Create Case with the punishment) **63/63**; 12 (case workflow) 115/115; 8/9/10 = 98/11/22; 7/6/1/2/3 = 91/65/54/9/8 |
+| **D. Live, real Paper 1.21.11** | **Paper 1.21.11 (build 132): 522/523** - phases 13/12/8/9/10/7/6/1/2/3 = 63/115/98/11/22/91/51 of 52/54/9/8. The one miss is "AuraCommandFilter present": your AuraCommandFilter declares `api-version: 26.3` and Paper 1.21.11 refuses to load it; it is not part of AuraPunishments (same as in 1.3.2 and 1.4.0). |
+| **E. Real-data upgrade** (data folders written by 1.0.0 and 1.x booted with the 2.0.0 jar, compared row by row) | **26/26 runtime checks on each server; 696 original rows (204 from 1.0.0 data across 12 tables, 492 from 1.x data across 16 tables): all identical** on 26.3 and on 1.21.11 |
+
+### What the new checks prove (all on real servers, real protocol clients)
+
+* On the New case screen the **Punishment** screen asks for the duration only: pressing the Reason slot opens **no** text window (checked for mute, jail and ban).
+* The punishment that comes out has **exactly the incident description as its reason** (mute, jail, ban from Create Case; ban and jail from the **Punish** button of an existing case), and the case keeps the same description.
+* The ban's evidence requirement is still met by the case's evidence, the player is still disconnected with the ban screen, the jail is still held in JailReloaded, no owner review is created.
+
+Unit/GUI level (MockBukkit): the **Punishment** button waits for the description; editing the description after choosing the punishment changes the reason too; a description longer than a reason may be (250) is cut at a whole word with an ellipsis for the player while the case keeps the full 300-character text; the helper never cuts a surrogate pair and tidies whitespace.
+
+### Not tested (said plainly)
+
+As in 1.4.0 (MySQL 8, BungeeCord, CrossChat, real Discord delivery, load/soak). The network lab was not re-run for 2.0.0 (no network code changed).
+
+---
+
 # AuraPunishments 1.4.0 - Test report
 
 1.4.0 is the **network release**: one shared MariaDB/MySQL database, network-wide enforcement, the network jail, outage behaviour, import of old SQLite databases, Discord once per event. This section covers what 1.4.0 added and the full re-run on the 1.4.0 jar; the 1.3.2, 1.3.1 and 1.3.0 reports follow unchanged.

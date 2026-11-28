@@ -1,0 +1,112 @@
+== phase 8 ==
+PASS real TCP clients are in the play phase
+PASS a fresh install starts with the judicial system OFF
+PASS config.yml on disk contains the explicit 'enabled: false' line
+PASS the schema is the latest, with this server's name recorded  -- srv-e4379ead
+PASS no judicial work is open
+PASS JailReloaded is detected and compatible  -- JailReloaded 1.2.2 (compatible)
+PASS /punish opened the target screen  -- Punish: LiveTgtM47430
+PASS judicial option hidden: Create Case
+PASS judicial option hidden: View Cases
+PASS judicial option hidden: Pretrial Detention
+PASS judicial option hidden: Direct Punishment
+PASS judicial option hidden: Judicial Review
+PASS judicial option hidden: Submit Evidence
+PASS option available: Issue Warning
+PASS option available: Issue Kick
+PASS option available: Issue Mute
+PASS option available: Issue Ban
+PASS option available: Issue IP Ban
+PASS option available: Issue Jail
+PASS option available: Emergency Action
+PASS option available: Punishment History
+PASS option available: Staff Notes
+PASS option available: Warnings
+PASS option available: Jail Status
+PASS option available: Appeals
+PASS option available: Release / Revoke
+PASS /ap help does not list the judicial dashboard
+PASS /ap help lists jail, unjail, appeals and the judicial status command
+PASS target screen  -- Punish: LiveTgtM47430
+PASS dialog is waiting for the mute duration  -- screen: 
+PASS dialog is waiting for the mute reason  -- screen: 
+PASS dialog is waiting for the evidence link  -- screen: 
+PASS dialog is waiting for the staff note  -- screen: 
+PASS confirmation screen  -- Confirm: Mute LiveTgtM47430
+PASS the mute was recorded
+PASS it is a final, immediately active punishment (ACTIVE, source STANDARD, no case)  -- Punishment[id=1, type=MUTE, status=ACTIVE, targetUuid=c8dffa12-750f-3a5a-bbdd-463116fcd831, targetName=LiveTgtM47430, ip=null, reason=Spamming the global channel repeatedly, issuerUuid=34694145-b829-3e61-9793-7aae5ed74a96, issuerName=LiveStaff847430, issuedAt=1795883873581, expiresAt=1795887473581, endedAt=null, endedBy=null, endReason=null, caseId=null, source=STANDARD, offenseKey=null, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=676c4fb2-b150-486d-8289-cb71f09651e6, origin=srv-e4379ead, opId=9f7c84c9-4aa2-4be1-b2ba-218c321a03bd, jailPrisonerId=null, jailName=null, jailState=null, jailError=null, jailOrigin=null]
+PASS the evidence is attached to the punishment, not to a case
+PASS the staff note is attached to the punishment
+PASS no case exists anywhere
+PASS the punishment carries a unique id and this server's name  -- 676c4fb2-b150-486d-8289-cb71f09651e6 / srv-e4379ead
+PASS the muted player cannot chat and is told so  -- [ClientboundSystemChatPacket|[AuraPunishments] You are muted and cannot do that. (Expires: 2026-11-28 17:37 UTC (59m left)), Pos]
+PASS the punishment is in the owner review queue (mute is a reviewed type)
+PASS target screen  -- Punish: LiveTgtB47430
+PASS dialog is waiting for the ban duration  -- screen: 
+PASS dialog is waiting for the ban reason  -- screen: 
+PASS without evidence the screen stays (incomplete)  -- Ban: LiveTgtB47430
+PASS dialog is waiting for the evidence link  -- screen: 
+PASS the ban was recorded
+PASS the online player was disconnected with the ban screen  -- ClientboundDisconnectPacket ClientboundDisconnectPacket[reason=empty[siblings=[literal{You are banned from Aurehaven}[style={color=red,bold}], literal{
+}, literal{
+}, literal{Reason: }[style={color=gray}, siblings=[literal{Repeated griefing of the spawn builds}[style={color=white}]]], literal{
+}, literal{Expires: }[style={color=gray}, siblings=[literal{2026-12-05 16:38 UTC (6d23h59m left)}[style={color=white}]]], literal{
+}, literal{Reference: }[style={color=gray}, siblings=[literal{#2}[style={color=white}]]], literal{
+}, literal{
+}, literal{If you believe this is a mistake, appeal in our Discord.}[style={color=gray}]]]]
+PASS the banned player cannot log back in (checked at login, no restart needed)  -- login did not reach the play phase: ClientboundLoginDisconnectPacket[reason=empty[siblings=[literal{You are banned from Aurehaven}[style={color=red,bold}], literal{
+}, literal{
+}, literal{Reason: }[style={color=gray}, siblings=[literal{Repeated griefing of the spawn builds}[style={color=white}]]], literal{
+}, literal{Expires: }[style={color=gray}, siblings=[literal{2026-12-05 16:38 UTC (6d23h59m left)}[style={color=white}]]], literal{
+}, literal{Reference: }[style={color=gray}, siblings=[literal{#2}[style={color=white}]]], literal{
+}, literal{
+}, literal{If you believe this is a mistake, appeal in our Discord.}[style={color=gray}]]]] [ClientboundLoginDisconnectPacket]
+PASS /ap punishment opened the punishment screen  -- Punishment #2 (Ban)
+PASS evidence screen  -- Evidence - #2 Ban
+PASS dialog is waiting for the later evidence link  -- screen: 
+PASS evidence added AFTER the fact is attached to the punishment
+PASS punishment screen again  -- Punishment #2 (Ban)
+PASS dialog is waiting for the appeal grounds  -- screen: 
+PASS dialog is waiting for the ticket reference  -- screen: 
+PASS the appeal is recorded with the Ticket Tool reference and nothing is lifted
+PASS an appeal never suspends the punishment
+PASS the appeal is listed in the appeals queue
+PASS decision choices  -- Appeal #1
+PASS dialog is waiting for the decision reasoning  -- screen: 
+PASS confirmation  -- Confirm: Appeal overturned
+PASS overturning revokes the ban
+PASS the appeal records reviewer, decision and rationale  -- Appeal[id=1, caseId=null, punishmentId=2, filedByName=LiveStaff847430, filedAt=1795883904675, reason=The player says another account was used, status=OVERTURNED, decidedByName=LiveStaff847430, decisionReason=New evidence shows the wrong account was banned, decidedAt=1795883911980, assignedName=LiveStaff847430, ticket=0042, newExpiresAt=null, uid=354b4260-8ff8-48b4-b830-236db4a4ea74, origin=srv-e4379ead]
+PASS the player can log in again after the appeal was upheld
+PASS target screen  -- Punish: LiveTgtJ47430
+PASS jail screen  -- Jail Sentence: LiveTgtJ47430
+PASS dialog is waiting for the jail duration  -- screen: 
+PASS dialog is waiting for the jail reason  -- screen: 
+PASS confirmation screen mentions JailReloaded and that it is final  -- Confirm: Jail Sentence LiveTgtJ47430
+PASS the jail punishment is recorded as HELD  -- Punishment[id=3, type=JAIL, status=ACTIVE, targetUuid=ce83351e-97d7-3890-9eb5-cab95a79dad7, targetName=LiveTgtJ47430, ip=null, reason=Griefing the shared farm area, issuerUuid=34694145-b829-3e61-9793-7aae5ed74a96, issuerName=LiveStaff847430, issuedAt=1795883925025, expiresAt=1795885725025, endedAt=null, endedBy=null, endReason=null, caseId=null, source=STANDARD, offenseKey=null, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=05e7268b-1493-4b0e-b228-180f649cc644, origin=srv-e4379ead, opId=96563de0-0b09-4390-b9ae-0ed2c2971569, jailPrisonerId=b828e85e-3e8b-4255-9d4a-0bf8c3965d79, jailName=testjail, jailState=HELD, jailError=null, jailOrigin=null]
+PASS JailReloaded really holds the player (its own API says so)
+PASS the prisoner record carries our tag so it is recognisable after a crash
+PASS no case and no pretrial custody exist for it
+PASS the player is actually inside the jail area
+PASS the target screen's Jail Status shows the jail punishment
+PASS another staff member cannot release the prisoner through JailReloaded's own command (guarded)  -- [ClientboundSystemChatPacket|[AuraPunishments] That prisoner is serving jail punishment AP-J0003. Release them with /ap unjail <player> <reason> (or the history screen) so it is recorded properly., ClientboundSetEntityDataPacket, ClientboundLevelParticlesPacket, Pos, ClientboundLevelParticlesPacket, ClientboundDamageEventPacket, ClientboundSetEntityDataPacket, ClientboundSetEntityMotionPacket, ClientboundLevelParticlesPacket, ClientboundBlockUpdatePacket, ClientboundLevelParticlesPacket, ClientboundSetTimePacket, ClientboundSetEntityDataPacket, ClientboundDamageEventPacket, ClientboundSetEntityDataPacket, ClientboundSetEntityMotionPacket, ClientboundLevelParticlesPacket, Pos, ClientboundSetEntityDataPacket, ClientboundLevelParticlesPacket, ClientboundLevelParticlesPacket, ClientboundDamageEventPacket, ClientboundSetEntityDataPacket, ClientboundSetEntityMotionPacket]
+PASS the prisoner is still held
+PASS /ap unjail frees the prisoner in JailReloaded
+PASS the punishment is revoked, with the staff member and reason recorded  -- Punishment[id=3, type=JAIL, status=REVOKED, targetUuid=ce83351e-97d7-3890-9eb5-cab95a79dad7, targetName=LiveTgtJ47430, ip=null, reason=Griefing the shared farm area, issuerUuid=34694145-b829-3e61-9793-7aae5ed74a96, issuerName=LiveStaff847430, issuedAt=1795883925025, expiresAt=1795885725025, endedAt=1795883929326, endedBy=LiveStaff847430, endReason=Served enough, behaving well now, caseId=null, source=STANDARD, offenseKey=null, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=05e7268b-1493-4b0e-b228-180f649cc644, origin=srv-e4379ead, opId=96563de0-0b09-4390-b9ae-0ed2c2971569, jailPrisonerId=b828e85e-3e8b-4255-9d4a-0bf8c3965d79, jailName=testjail, jailState=RELEASED, jailError=null, jailOrigin=null]
+PASS the release was our own, so no 'ended outside AuraPunishments' alert was raised
+PASS audit chain is intact
+PASS a 20-second jail punishment is accepted
+PASS held by JailReloaded  -- Punishment[id=4, type=JAIL, status=ACTIVE, targetUuid=9e740aa5-23e0-3979-8ea3-3db409aba04b, targetName=LiveTgtX47430, ip=null, reason=Short test sentence for the timer, issuerUuid=34694145-b829-3e61-9793-7aae5ed74a96, issuerName=LiveStaff847430, issuedAt=1795883932624, expiresAt=1795883952624, endedAt=null, endedBy=null, endReason=null, caseId=null, source=STANDARD, offenseKey=null, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=af3eb655-0ad4-49c9-b4b7-fd294d1df154, origin=srv-e4379ead, opId=5544c0d3-1677-4b9b-aa55-6a6e04cd8442, jailPrisonerId=1ca84e66-7bcd-42b4-b40b-42b340871d4e, jailName=testjail, jailState=HELD, jailError=null, jailOrigin=null]
+PASS when JailReloaded's timer ends the sentence, the punishment becomes SERVED automatically  -- Punishment[id=4, type=JAIL, status=SERVED, targetUuid=9e740aa5-23e0-3979-8ea3-3db409aba04b, targetName=LiveTgtX47430, ip=null, reason=Short test sentence for the timer, issuerUuid=34694145-b829-3e61-9793-7aae5ed74a96, issuerName=LiveStaff847430, issuedAt=1795883932624, expiresAt=1795883952624, endedAt=1795883955528, endedBy=System, endReason=Sentence served, caseId=null, source=STANDARD, offenseKey=null, delivered=true, reviewDeadline=null, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=af3eb655-0ad4-49c9-b4b7-fd294d1df154, origin=srv-e4379ead, opId=5544c0d3-1677-4b9b-aa55-6a6e04cd8442, jailPrisonerId=1ca84e66-7bcd-42b4-b40b-42b340871d4e, jailName=testjail, jailState=RELEASED, jailError=null, jailOrigin=null]
+PASS and the player is out of JailReloaded
+PASS the end was recorded as a served sentence, not as an outside release  -- Sentence served
+PASS an emergency action is accepted with no case
+PASS it carries a review deadline and is waiting for senior review  -- Punishment[id=5, type=MUTE, status=ACTIVE, targetUuid=a19410f5-c9a2-3b4d-abfb-166d010190ab, targetName=LiveTgtE47430, ip=null, reason=Temporary protective action: Raiding the voice chat with slurs right now, issuerUuid=34694145-b829-3e61-9793-7aae5ed74a96, issuerName=LiveStaff847430, issuedAt=1795883955626, expiresAt=1795887555626, endedAt=null, endedBy=null, endReason=null, caseId=null, source=EMERGENCY, offenseKey=other, delivered=true, reviewDeadline=1795927155626, reviewed=false, custodyId=null, modifiedAt=null, modifiedBy=null, originalExpiresAt=null, uid=ad404919-46f0-426c-b655-2be157910632, origin=srv-e4379ead, opId=640e1ecb-0242-4096-b25e-8d32644a370f, jailPrisonerId=null, jailName=null, jailState=null, jailError=null, jailOrigin=null]
+PASS it also entered the owner review queue (review.include-emergency)
+PASS punishment screen  -- Punishment #5 (Mute)
+PASS dialog is waiting for the review reasoning  -- screen: 
+PASS upholding settles the emergency review and the owner review together
+PASS the action is still in force until it expires
+PASS the permanent-or-long bans/mutes created above are in the review queue while already in force
+PASS /ap review opens the queue  -- Owner review: Open (needs a decision)
+PASS an OFFLINE player can be jailed (registered, placed at next login)
+== phase 8: 98 passed, 0 failed ==
